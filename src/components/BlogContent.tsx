@@ -1,82 +1,181 @@
-import { StickyImageSection } from './StickyImageSection'
+import { StickyImageSection } from "./StickyImageSection";
 
 interface BlogContentProps {
-  html: string
-  galleries?: Record<string, Array<{ src: string; alt?: string; caption?: string }>>
+  html: string;
+  galleries?: Record<
+    string,
+    Array<{ src: string; alt?: string; caption?: string }>
+  >;
 }
 
 interface ContentBlock {
-  type: 'text'
-  html: string
+  type: "text";
+  html: string;
 }
 
 interface GalleryBlock {
-  type: 'gallery'
-  galleryId: string
-  images: Array<{ src: string; alt?: string; caption?: string }>
-  precedingHtml: string
+  type: "gallery";
+  galleryId: string;
+  images: Array<{ src: string; alt?: string; caption?: string }>;
+  sectionHtml: string;
 }
 
-type Block = ContentBlock | GalleryBlock
+type Block = ContentBlock | GalleryBlock;
 
-export function BlogContent({ html, galleries = {} }: BlogContentProps) {
-  const parts = html.split(/(\[gallery:[\w-]+\])/g)
+const PROSE_CLASSES =
+  "prose prose-invert prose-cyan max-w-none text-lg prose-headings:text-white prose-p:text-gray-300 prose-a:text-cyan-400 prose-a:no-underline hover:prose-a:underline prose-strong:text-white prose-code:text-cyan-400 prose-code:bg-slate-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-pre:bg-slate-800 prose-pre:border prose-pre:border-slate-700 prose-li:text-gray-300";
 
-  // Group content into blocks: text-only blocks, or gallery blocks paired with preceding text
-  const blocks: Block[] = []
-  let pendingHtml = ''
+/**
+ * Parses HTML into blocks using explicit [section:gallery-id]...[/section] markers.
+ *
+ * Markdown syntax:
+ *   [section:landscapes]
+ *   ## Heading
+ *   Text that scrolls alongside the landscapes gallery...
+ *   [/section]
+ *
+ * Content outside sections renders as normal centered prose.
+ * The old [gallery:id] syntax still works as a fallback — it pairs
+ * with any preceding text (up to the previous section/gallery).
+ */
+function cleanHtml(s: string): string {
+  return s.replace(/<p>\s*<\/p>/g, "").trim();
+}
 
-  for (const part of parts) {
-    const galleryMatch = part.match(/\[gallery:([\w-]+)\]/)
-    if (galleryMatch) {
-      const galleryId = galleryMatch[1]
-      const images = galleries[galleryId]
+function parseBlocks(
+  html: string,
+  galleries: Record<
+    string,
+    Array<{ src: string; alt?: string; caption?: string }>
+  >,
+): Block[] {
+  // Split on [section:id], [/section], and legacy [gallery:id]
+  const pattern = /(?:<p>\s*)?(?:(\[section:([\w-]+)\])|(\[\/section\])|(\[gallery:[\w-]+\]))(?:\s*<\/p>)?/g;
+  const blocks: Block[] = [];
+  let pendingHtml = "";
+  let inSection: string | null = null;
+  let sectionHtml = "";
+  let lastIndex = 0;
+
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(html)) !== null) {
+    const before = html.slice(lastIndex, match.index);
+    lastIndex = match.index + match[0].length;
+
+    // Groups: match[1] = [section:id], match[2] = id, match[3] = [/section], match[4] = [gallery:id]
+    const sectionId = match[2];
+    const isClose = !!match[3];
+    const legacyGallery = match[4];
+    // Opening a section: [section:gallery-id]
+    if (sectionId) {
+      // Flush any text before this section
+      if (before.trim()) {
+        if (inSection) {
+          sectionHtml += before;
+        } else {
+          pendingHtml += before;
+          if (pendingHtml.trim()) {
+            blocks.push({ type: "text", html: cleanHtml(pendingHtml) });
+            pendingHtml = "";
+          }
+        }
+      }
+      inSection = sectionId;
+      sectionHtml = "";
+      continue;
+    }
+    // Closing a section: [/section]
+    if (isClose) {
+      if (inSection) {
+        sectionHtml += before;
+        const images = galleries[inSection];
+        if (images) {
+          blocks.push({
+            type: "gallery",
+            galleryId: inSection,
+            images,
+            sectionHtml: cleanHtml(sectionHtml),
+          });
+        } else {
+          // No gallery found — render section content as text
+          if (sectionHtml.trim()) {
+            blocks.push({ type: "text", html: cleanHtml(sectionHtml) });
+          }
+        }
+        inSection = null;
+        sectionHtml = "";
+      }
+      continue;
+    }
+    // Legacy [gallery:id] fallback (outside a section)
+    if (legacyGallery && !inSection) {
+      pendingHtml += before;
+      const galleryId = legacyGallery.match(/\[gallery:([\w-]+)\]/)![1];
+      const images = galleries[galleryId];
       if (images) {
         blocks.push({
-          type: 'gallery',
+          type: "gallery",
           galleryId,
           images,
-          precedingHtml: pendingHtml,
-        })
-        pendingHtml = ''
+          sectionHtml: cleanHtml(pendingHtml),
+        });
+        pendingHtml = "";
       }
-    } else {
-      pendingHtml += part
+      continue;
+    }
+    // Legacy [gallery:id] inside a section — ignore, treat as text
+    if (inSection) {
+      sectionHtml += before + match[0];
     }
   }
 
-  // Any trailing text after the last gallery
-  if (pendingHtml.trim()) {
-    blocks.push({ type: 'text', html: pendingHtml })
+  // Remaining content after last match
+  const tail = html.slice(lastIndex);
+  if (inSection) {
+    sectionHtml += tail;
+    // Unclosed section — flush as text
+    if (sectionHtml.trim()) {
+      blocks.push({ type: "text", html: cleanHtml(sectionHtml) });
+    }
+  } else {
+    pendingHtml += tail;
+    if (pendingHtml.trim()) {
+      blocks.push({ type: "text", html: cleanHtml(pendingHtml) });
+    }
   }
 
-  let galleryIndex = 0
+  return blocks;
+}
+
+export function BlogContent({ html, galleries = {} }: BlogContentProps) {
+  const blocks = parseBlocks(html, galleries);
+  let galleryIndex = 0;
 
   return (
     <div>
       {blocks.map((block, i) => {
-        if (block.type === 'gallery') {
-          const reverse = galleryIndex % 2 === 1
-          galleryIndex++
+        if (block.type === "gallery") {
+          const reverse = galleryIndex % 2 === 1;
+          galleryIndex++;
           return (
             <StickyImageSection
               key={`gallery-${block.galleryId}`}
               images={block.images}
-              content={block.precedingHtml}
+              content={block.sectionHtml}
               reverse={reverse}
             />
-          )
+          );
         }
 
         return (
           <div key={`text-${i}`} className="max-w-3xl mx-auto px-6">
             <div
-              className="prose prose-invert prose-cyan max-w-none prose-headings:text-white prose-p:text-gray-300 prose-a:text-cyan-400 prose-a:no-underline hover:prose-a:underline prose-strong:text-white prose-code:text-cyan-400 prose-code:bg-slate-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-pre:bg-slate-800 prose-pre:border prose-pre:border-slate-700 prose-li:text-gray-300"
+              className={PROSE_CLASSES}
               dangerouslySetInnerHTML={{ __html: block.html }}
             />
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

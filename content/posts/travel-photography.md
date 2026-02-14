@@ -31,7 +31,13 @@ galleries:
 
 # Travel Photography Adventures
 
-There's something magical about capturing moments from around the world. Each photograph tells a story, preserving memories that last a lifetime.
+Nature has a way of humbling us. From towering mountains to serene beaches, these landscapes remind us of the world's incredible beauty.
+
+The early morning light is always the best time to capture these scenes. Waking up before dawn might be tough, but the results are always worth it. There's a particular quality to the light in the minutes just before and after sunrise that photographers call the "golden hour." The warmth of the low-angle sunlight creates long shadows and saturated colours that are impossible to replicate at any other time of day.
+
+I've spent weeks camping at altitude just to catch the right conditions. In Patagonia, the weather can shift from bluebird skies to a whiteout blizzard in under an hour. You learn to keep your camera ready and your expectations flexible. Some of my best shots came from moments I almost missed — a break in the clouds lasting thirty seconds, a rainbow arcing over a glacial lake, the last light catching a single peak while everything else fell into shadow.
+
+[section:landscapes]
 
 ## Landscapes That Take Your Breath Away
 
@@ -45,9 +51,11 @@ Equipment matters less than people think. I shot my favourite landscape image on
 
 Post-processing is a conversation, not a monologue. I aim to bring out what was already there — the dynamic range the sensor captured but the screen couldn't show, the subtle colour shifts between shadow and highlight. Heavy-handed editing destroys the very authenticity that makes landscape photography compelling. The goal is for someone to look at the image and feel like they're standing where I stood, breathing the same cold mountain air.
 
-[gallery:landscapes]
-
 The best landscapes are the ones you have to earn. A four-hour hike before dawn, the burn in your legs as you scramble up a ridgeline with twenty kilos on your back, the wind biting at your fingers as you fumble with tripod knobs in the dark. When the light finally arrives and everything aligns, the exhaustion evaporates. You understand why you do this.
+
+[/section]
+
+[section:cities]
 
 ## Urban Exploration
 
@@ -63,9 +71,9 @@ Night photography in cities is its own discipline. Long exposures turn traffic i
 
 One thing I've learned: always look up. Some of the most striking urban compositions happen above eye level — the geometry of fire escapes, the rhythm of windows climbing a high-rise, the way a flock of pigeons explodes off a rooftop and scatters against a concrete sky. Most people walk through cities staring at their phones. Photographers walk through cities staring at the gaps between buildings where the light sneaks through.
 
-[gallery:cities]
+[/section]
 
-I love returning to cities I've photographed before. Each visit reveals something new — a neighbourhood that's been transformed, a hidden courtyard I missed, the same street corner in a different season wearing entirely different light.
+[section:food]
 
 ## A Taste of Local Culture
 
@@ -79,9 +87,7 @@ Colour is everything in food photography. The deep red of a slow-cooked tagine a
 
 Context matters as much as the dish itself. The weathered hands of the cook. The scratched wooden table. The condensation on a cold glass of beer. These details transport the viewer into the scene. A perfectly plated dish photographed in a studio is an advertisement. The same dish photographed in situ, with all its imperfections and surrounding chaos, is a story.
 
-[gallery:food]
-
-The colors, textures, and presentation of dishes from around the world never cease to amaze me. Each meal is a window into the local culture — the ingredients that grow in that soil, the techniques passed down through generations, the rituals of gathering and sharing food that bind communities together.
+[/section]
 
 ## Tips for Travel Photography
 
