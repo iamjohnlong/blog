@@ -50,7 +50,8 @@ function parseBlocks(
   >,
 ): Block[] {
   // Split on [section:id], [/section], and legacy [gallery:id]
-  const pattern = /(?:<p>\s*)?(?:(\[section:([\w-]+)\])|(\[\/section\])|(\[gallery:[\w-]+\]))(?:\s*<\/p>)?/g;
+  const pattern =
+    /(?:<p>\s*)?(?:(\[section:([\w-]+)\])|(\[\/section\])|(\[gallery:[\w-]+\]))(?:\s*<\/p>)?/g;
   const blocks: Block[] = [];
   let pendingHtml = "";
   let inSection: string | null = null;
@@ -158,21 +159,25 @@ export function BlogContent({ html, galleries = {} }: BlogContentProps) {
           const reverse = galleryIndex % 2 === 1;
           galleryIndex++;
           return (
-            <StickyImageSection
-              key={`gallery-${block.galleryId}`}
-              images={block.images}
-              content={block.sectionHtml}
-              reverse={reverse}
-            />
+            <div key={`gallery-${block.galleryId}`}>
+              <StickyImageSection
+                images={block.images}
+                content={block.sectionHtml}
+                reverse={reverse}
+                zBase={i}
+              />
+            </div>
           );
         }
 
         return (
-          <div key={`text-${i}`} className="max-w-3xl mx-auto px-6">
-            <div
-              className={PROSE_CLASSES}
-              dangerouslySetInnerHTML={{ __html: block.html }}
-            />
+          <div key={`text-${i}`} className="relative bg-slate-900" style={{ zIndex: 100 + i }}>
+            <div className="max-w-3xl mx-auto px-6 py-8">
+              <div
+                className={PROSE_CLASSES}
+                dangerouslySetInnerHTML={{ __html: block.html }}
+              />
+            </div>
           </div>
         );
       })}

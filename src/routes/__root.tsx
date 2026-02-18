@@ -7,6 +7,8 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import { TuningContext, useTuningState } from '@/lib/parallax-tuning'
+import { DevTuner } from '@/components/DevTuner'
 
 import appCss from '../styles.css?url'
 
@@ -36,8 +38,9 @@ export const Route = createRootRoute({
 })
 
 function RootComponent() {
+  const tuning = useTuningState()
   return (
-    <>
+    <TuningContext.Provider value={tuning}>
       <header className="bg-slate-800 border-b border-slate-700">
         <nav className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link to="/" className="text-xl font-bold text-white hover:text-cyan-400 transition-colors">
@@ -62,7 +65,8 @@ function RootComponent() {
         </nav>
       </header>
       <Outlet />
-    </>
+      {import.meta.env.DEV && <DevTuner />}
+    </TuningContext.Provider>
   )
 }
 
