@@ -1,9 +1,9 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import matter from 'gray-matter'
+import { notFound } from '@tanstack/react-router'
 import { remark } from 'remark'
 import html from 'remark-html'
 import gfm from 'remark-gfm'
+import { graphql } from './tessera.gen'
+import { tessera } from './tessera'
 
 export interface GalleryImage {
   src: string
@@ -24,48 +24,68 @@ export interface Post extends PostMeta {
   galleries?: Record<string, GalleryImage[]>
 }
 
-const postsDirectory = path.join(process.cwd(), 'content/posts')
+const POST_LIST = graphql(`query PostList {
+  posts(orderBy: date_DESC, first: 100) {
+    slug title date description
+    coverImage { url }
+  }
+}`)
 
-export function getPostSlugs(): string[] {
-  const files = fs.readdirSync(postsDirectory)
-  return files
-    .filter((file) => file.endsWith('.md'))
-    .map((file) => file.replace(/\.md$/, ''))
+const POST_BY_SLUG = graphql(`query PostBySlug($slug: String!) {
+  post(where: { slug: $slug }) {
+    slug title date description body
+    coverImage { url }
+    galleries { name images { caption image { url alt } } }
+  }
+}`)
+
+interface PostFields {
+  slug: string | null
+  title: string | null
+  date: string | null
+  description: string | null
+  coverImage: { url: string | null } | null
 }
 
-export function getPostBySlug(slug: string): Post {
-  const fullPath = path.join(postsDirectory, `${slug}.md`)
-  const fileContents = fs.readFileSync(fullPath, 'utf8')
-  const { data, content } = matter(fileContents)
+function toMeta(post: PostFields): PostMeta {
+  const slug = post.slug ?? ''
+  return {
+    slug,
+    title: post.title ?? slug,
+    date: post.date ?? '',
+    description: post.description ?? '',
+    image: post.coverImage?.url ?? undefined,
+  }
+}
 
-  // Parse galleries from frontmatter
+export async function getPostSlugs(): Promise<string[]> {
+  return (await getAllPosts()).map((post) => post.slug)
+}
+
+/** A published post from Tessera; throws notFound() for an unknown slug. */
+export async function getPostBySlug(slug: string): Promise<Post> {
+  const { post } = await tessera().request(POST_BY_SLUG, { slug })
+  if (!post) throw notFound()
+
   const galleries: Record<string, GalleryImage[]> = {}
-  if (data.galleries && typeof data.galleries === 'object') {
-    for (const [key, value] of Object.entries(data.galleries)) {
-      if (Array.isArray(value)) {
-        galleries[key] = value.map((img: string | GalleryImage) => {
-          if (typeof img === 'string') {
-            return { src: img }
-          }
-          return img
-        })
-      }
-    }
+  for (const gallery of post.galleries ?? []) {
+    if (!gallery.name) continue
+    galleries[gallery.name] = (gallery.images ?? []).flatMap(({ image, caption }) =>
+      image?.url
+        ? [{ src: image.url, alt: image.alt ?? undefined, caption: caption ?? undefined }]
+        : [],
+    )
   }
 
   return {
-    slug,
-    title: data.title ?? slug,
-    date: data.date?.toISOString?.().split('T')[0] ?? data.date ?? '',
-    description: data.description ?? '',
-    image: data.image,
-    content,
+    ...toMeta(post),
+    content: post.body ?? '',
     galleries: Object.keys(galleries).length > 0 ? galleries : undefined,
   }
 }
 
 export async function getPostWithHtml(slug: string): Promise<Post & { html: string }> {
-  const post = getPostBySlug(slug)
+  const post = await getPostBySlug(slug)
   const processed = await remark().use(gfm).use(html).process(post.content)
   return {
     ...post,
@@ -73,13 +93,7 @@ export async function getPostWithHtml(slug: string): Promise<Post & { html: stri
   }
 }
 
-export function getAllPosts(): PostMeta[] {
-  const slugs = getPostSlugs()
-  const posts = slugs
-    .map((slug) => {
-      const { content, galleries, ...meta } = getPostBySlug(slug)
-      return meta
-    })
-    .sort((a, b) => (a.date > b.date ? -1 : 1))
-  return posts
+export async function getAllPosts(): Promise<PostMeta[]> {
+  const { posts } = await tessera().request(POST_LIST)
+  return posts.map(toMeta)
 }

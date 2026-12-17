@@ -75,9 +75,10 @@ const getPost = createServerFn({ method: 'GET' })
 
 ### Styling
 - Tailwind CSS v4 with `@tailwindcss/typography` plugin
-- Dark theme: `bg-slate-900`, `text-white`, `text-gray-300/400`
-- Accent color: `cyan-400/500`
-- Prose styling via utility modifiers: `prose-invert prose-cyan prose-headings:text-white`
+- Dark theme via shadcn tokens in `src/styles.css` (`.dark`): warm graphite `bg-background`, `text-foreground`, `text-muted-foreground`
+- Accent: soft sage `text-primary` / `bg-primary`; no glows, scanlines or other CRT effects
+- Type: Geist (`font-sans`) for reading text, Geist Mono (`font-mono`) only for small technical accents (logo, dates, labels)
+- Prose styling via utility modifiers: `prose-invert prose-headings:text-foreground prose-a:text-primary`
 - Full-bleed pattern: `left-1/2 -ml-[50vw] w-screen`
 
 ### TypeScript

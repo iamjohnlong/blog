@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
+import { shortCacheMiddleware } from "@/lib/tessera";
 import { getPostWithHtml } from "@/lib/posts";
 import { BlogContent } from "@/components/BlogContent";
+import { ReadingProgress } from "@/components/ReadingProgress";
+import { readingMinutes } from "@/lib/utils";
 
 const getPost = createServerFn({ method: "GET" })
-  .middleware([staticFunctionMiddleware])
+  .middleware([shortCacheMiddleware])
   .inputValidator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
     return getPostWithHtml(slug);
@@ -26,49 +28,50 @@ function BlogPost() {
   const post = Route.useLoaderData();
 
   return (
-    <div className="min-h-screen bg-slate-900">
-      <article className="max-w-3xl mx-auto pb-16">
-        {post.image && (
-          <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen">
-            <img
-              src={post.image}
-              alt={post.title}
-              className="w-full h-[70vh] object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-8 md:p-16 max-w-4xl">
-              <h1 className="text-4xl md:text-6xl font-light tracking-tight text-white mb-4">
-                {post.title}
-              </h1>
-              {post.description && (
-                <p className="text-lg md:text-xl text-white/80 font-light mb-4 max-w-2xl">
-                  {post.description}
-                </p>
-              )}
-              <time className="text-white/50 text-sm tracking-widest uppercase">
-                {post.date}
-              </time>
-            </div>
+    <div className="min-h-screen animate-in fade-in duration-700 ease-out motion-reduce:animate-none">
+      <ReadingProgress />
+      <header className="mx-auto max-w-3xl px-6 pt-16">
+        <Link
+          to="/blog"
+          className="group mb-12 inline-flex items-center gap-1.5 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <span className="transition-transform group-hover:-translate-x-0.5">←</span> blog
+        </Link>
+        <p className="mb-4 font-mono text-xs text-muted-foreground/70">
+          <time dateTime={post.date}>{post.date}</time>
+          <span className="mx-2">·</span>
+          {readingMinutes(post.content)} min read
+        </p>
+        <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground md:text-5xl">
+          {post.title}
+        </h1>
+        {post.description && (
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground md:text-xl">{post.description}</p>
+        )}
+      </header>
+
+      {post.image && (
+        <div className="mx-auto mt-12 max-w-5xl px-6">
+          <div className="relative aspect-[21/9] overflow-hidden rounded-xl bg-muted">
+            <img src={post.image} alt={post.title} className="absolute inset-0 size-full object-cover" />
           </div>
-        )}
-        {!post.image && (
-          <header className="mb-12">
-            <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white mb-4">
-              {post.title}
-            </h1>
-            {post.description && (
-              <p className="text-lg text-gray-400 font-light mb-4">
-                {post.description}
-              </p>
-            )}
-            <time className="text-gray-500 text-sm tracking-widest uppercase">
-              {post.date}
-            </time>
-          </header>
-        )}
-      </article>
-      <BlogContent html={post.html} galleries={post.galleries} />
-      <div className="pb-24" />
+        </div>
+      )}
+
+      <div className="pt-6">
+        <BlogContent html={post.html} galleries={post.galleries} />
+      </div>
+
+      <div className="mx-auto max-w-3xl px-6 pb-24 pt-8">
+        <div className="border-t border-border pt-8">
+          <Link
+            to="/blog"
+            className="group inline-flex items-center gap-1.5 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <span className="transition-transform group-hover:-translate-x-0.5">←</span> all posts
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

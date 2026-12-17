@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions'
+import { shortCacheMiddleware } from '@/lib/tessera'
 import { getAllPosts, type PostMeta } from '@/lib/posts'
 
 const getPosts = createServerFn({ method: 'GET' })
-  .middleware([staticFunctionMiddleware])
+  .middleware([shortCacheMiddleware])
   .handler(async (): Promise<PostMeta[]> => {
     return getAllPosts()
   })
@@ -21,41 +21,61 @@ function BlogIndex() {
   const posts = Route.useLoaderData()
 
   return (
-    <div className="min-h-screen bg-slate-900 py-16 px-6">
-      <div className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-bold text-white mb-8">Blog</h1>
-        <div className="space-y-8">
-          {posts.map((post) => (
-            <article
-              key={post.slug}
-              className="bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden hover:border-cyan-500/50 transition-colors"
-            >
-              <Link
-                to="/blog/$slug"
-                params={{ slug: post.slug }}
-                className="block"
-              >
-                {post.image && (
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    className="w-full h-48 object-cover"
-                  />
-                )}
-                <div className="p-6">
-                  <h2 className="text-2xl font-semibold text-white hover:text-cyan-400 transition-colors mb-2">
-                    {post.title}
-                  </h2>
-                  <time className="text-sm text-gray-500 mb-3 block">
-                    {post.date}
-                  </time>
-                  <p className="text-gray-400">{post.description}</p>
-                </div>
-              </Link>
-            </article>
-          ))}
-        </div>
+    <div className="min-h-screen px-6 pb-24 pt-20 animate-in fade-in duration-700 ease-out motion-reduce:animate-none">
+      <div className="mx-auto max-w-3xl">
+        <header className="mb-14">
+          <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Blog</h1>
+          <p className="mt-4 text-muted-foreground">
+            Stories, code &amp; far-off places.{' '}
+            <span className="font-mono text-sm text-muted-foreground/70">
+              {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+            </span>
+          </p>
+        </header>
+
+        {posts.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border p-8 text-muted-foreground">
+            Nothing published yet.
+          </p>
+        ) : (
+          <ol className="divide-y divide-border border-y border-border">
+            {posts.map((post) => (
+              <PostRow key={post.slug} post={post} />
+            ))}
+          </ol>
+        )}
       </div>
     </div>
+  )
+}
+
+function PostRow({ post }: { post: PostMeta }) {
+  return (
+    <li>
+      <Link
+        to="/blog/$slug"
+        params={{ slug: post.slug }}
+        className="group grid gap-5 py-8 sm:grid-cols-[1fr_10rem] sm:gap-8"
+      >
+        <div>
+          <time dateTime={post.date} className="font-mono text-xs text-muted-foreground/70">
+            {post.date}
+          </time>
+          <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
+            {post.title}
+          </h2>
+          {post.description && <p className="mt-2 leading-relaxed text-muted-foreground">{post.description}</p>}
+        </div>
+        {post.image && (
+          <div className="relative aspect-video overflow-hidden rounded-lg bg-muted sm:self-center">
+            <img
+              src={post.image}
+              alt=""
+              className="absolute inset-0 size-full object-cover opacity-90 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
+            />
+          </div>
+        )}
+      </Link>
+    </li>
   )
 }

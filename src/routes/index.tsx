@@ -2,21 +2,52 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/')({ component: Home })
 
+const FACTS: Array<[string, string]> = [
+  ['based in', 'felt, idaho'],
+  ['writing about', 'code · notes · travel'],
+  ['built with', 'tanstack start · react 19'],
+  ['cms', 'tessera'],
+]
+
 function Home() {
   return (
-    <div className="min-h-screen bg-slate-900 py-16 px-6">
-      <div className="max-w-3xl mx-auto text-center">
-        <h1 className="text-5xl font-bold text-white mb-6">My Blog</h1>
-        <p className="text-xl text-gray-400 mb-8">
-          A static blog built with TanStack Start and Markdown
+    <section className="flex min-h-[calc(100dvh-3.5rem-5rem)] items-center px-6 py-20 animate-in fade-in duration-700 ease-out motion-reduce:animate-none">
+      <div className="mx-auto w-full max-w-3xl">
+        <p className="mb-6 font-mono text-sm text-muted-foreground">
+          <span className="text-primary">~</span> hello, world
         </p>
-        <Link
-          to="/blog"
-          className="inline-block px-8 py-3 bg-cyan-500 hover:bg-cyan-600 text-white font-semibold rounded-lg transition-colors"
-        >
-          Read the Blog
-        </Link>
+        <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground md:text-6xl">
+          Hi, I'm John.
+        </h1>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+          Senior front-end engineer. This is where I keep stories, code &amp; far-off places.
+        </p>
+
+        <dl className="mt-12 grid max-w-md grid-cols-[8rem_1fr] gap-y-2 font-mono text-sm">
+          {FACTS.map(([key, value]) => (
+            <div key={key} className="contents">
+              <dt className="text-muted-foreground/70">{key}</dt>
+              <dd className="text-foreground/85">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-12 flex flex-wrap items-center gap-3 text-sm">
+          <Link
+            to="/blog"
+            className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Read the blog
+            <span className="transition-transform group-hover:translate-x-0.5">→</span>
+          </Link>
+          <Link
+            to="/resume"
+            className="rounded-full border border-border px-5 py-2.5 text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+          >
+            Résumé
+          </Link>
+        </div>
       </div>
-    </div>
+    </section>
   )
 }

@@ -22,8 +22,17 @@ interface GalleryBlock {
 
 type Block = ContentBlock | GalleryBlock;
 
-const PROSE_CLASSES =
-  "prose prose-invert prose-cyan max-w-none text-lg prose-headings:text-white prose-p:text-gray-300 prose-a:text-cyan-400 prose-a:no-underline hover:prose-a:underline prose-strong:text-white prose-code:text-cyan-400 prose-code:bg-slate-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-pre:bg-slate-800 prose-pre:border prose-pre:border-slate-700 prose-li:text-gray-300";
+const PROSE_CLASSES = [
+  "prose prose-invert max-w-none text-[1.0625rem] leading-8",
+  "prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-foreground",
+  "prose-h1:text-3xl prose-h2:text-2xl prose-h2:mt-14 prose-h3:text-xl",
+  "prose-p:text-foreground/80 prose-li:text-foreground/80 prose-strong:text-foreground",
+  "prose-a:text-primary prose-a:underline prose-a:decoration-primary/40 prose-a:underline-offset-4 hover:prose-a:decoration-primary",
+  "prose-code:font-normal prose-code:text-[0.875em] prose-code:text-primary prose-code:bg-muted prose-code:rounded prose-code:px-1.5 prose-code:py-0.5 prose-code:before:content-none prose-code:after:content-none",
+  "prose-pre:bg-card prose-pre:border prose-pre:border-border prose-pre:rounded-lg prose-pre:text-sm",
+  "prose-blockquote:border-l-primary/50 prose-blockquote:not-italic prose-blockquote:font-normal prose-blockquote:text-muted-foreground",
+  "prose-img:rounded-lg prose-hr:border-border",
+].join(" ");
 
 /**
  * Parses HTML into blocks using explicit [section:gallery-id]...[/section] markers.
@@ -150,20 +159,16 @@ function parseBlocks(
 
 export function BlogContent({ html, galleries = {} }: BlogContentProps) {
   const blocks = parseBlocks(html, galleries);
-  let galleryIndex = 0;
 
   return (
     <div>
       {blocks.map((block, i) => {
         if (block.type === "gallery") {
-          const reverse = galleryIndex % 2 === 1;
-          galleryIndex++;
           return (
             <div key={`gallery-${block.galleryId}`}>
               <StickyImageSection
                 images={block.images}
                 content={block.sectionHtml}
-                reverse={reverse}
                 zBase={i}
               />
             </div>
@@ -171,7 +176,11 @@ export function BlogContent({ html, galleries = {} }: BlogContentProps) {
         }
 
         return (
-          <div key={`text-${i}`} className="relative bg-slate-900" style={{ zIndex: 100 + i }}>
+          <div
+            key={`text-${i}`}
+            className="relative bg-background"
+            style={{ zIndex: 100 + i }}
+          >
             <div className="max-w-3xl mx-auto px-6 py-8">
               <div
                 className={PROSE_CLASSES}

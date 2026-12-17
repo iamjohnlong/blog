@@ -4,87 +4,105 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
-} from '@tanstack/react-router'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { TanStackDevtools } from '@tanstack/react-devtools'
-import { TuningContext, useTuningState } from '@/lib/parallax-tuning'
-import { DevTuner } from '@/components/DevTuner'
+} from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { TanStackDevtools } from "@tanstack/react-devtools";
 
-import appCss from '../styles.css?url'
+import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
-        charSet: 'utf-8',
+        charSet: "utf-8",
       },
       {
-        name: 'viewport',
-        content: 'width=device-width, initial-scale=1',
+        name: "viewport",
+        content: "width=device-width, initial-scale=1",
       },
       {
-        title: 'My Blog',
+        title: "My Blog",
       },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
-        rel: 'stylesheet',
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap",
+      },
+      {
+        rel: "stylesheet",
         href: appCss,
       },
     ],
   }),
   shellComponent: RootDocument,
   component: RootComponent,
-})
+});
 
 function RootComponent() {
-  const tuning = useTuningState()
   return (
-    <TuningContext.Provider value={tuning}>
-      <header className="bg-slate-800 border-b border-slate-700">
-        <nav className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="text-xl font-bold text-white hover:text-cyan-400 transition-colors">
-            My Blog
+    <>
+      <header className="sticky top-0 z-[1000] bg-background/80 backdrop-blur-md print:hidden">
+        <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6 text-sm">
+          <Link to="/" className="font-mono text-foreground transition-colors hover:text-primary">
+            <span className="text-muted-foreground">~/</span>my-blog
           </Link>
-          <div className="flex gap-6">
-            <Link
-              to="/"
-              className="text-gray-300 hover:text-white transition-colors"
-              activeProps={{ className: 'text-cyan-400' }}
-            >
-              Home
-            </Link>
-            <Link
-              to="/blog"
-              className="text-gray-300 hover:text-white transition-colors"
-              activeProps={{ className: 'text-cyan-400' }}
-            >
-              Blog
-            </Link>
+          <div className="flex items-center gap-6">
+            <NavLink to="/">home</NavLink>
+            <NavLink to="/blog">blog</NavLink>
+            <NavLink to="/resume">resume</NavLink>
           </div>
         </nav>
       </header>
       <Outlet />
-      {import.meta.env.DEV && <DevTuner />}
-    </TuningContext.Provider>
-  )
+      <footer className="print:hidden">
+        <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-2 border-t border-border px-6 py-8 font-mono text-xs text-muted-foreground">
+          <span>© {new Date().getFullYear()} my-blog</span>
+          <span>
+            published via <span className="text-foreground/80">tessera</span>
+          </span>
+        </div>
+      </footer>
+    </>
+  );
+}
+
+function NavLink({
+  to,
+  children,
+}: {
+  to: "/" | "/blog" | "/resume";
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      to={to}
+      activeOptions={{ exact: to === "/" }}
+      className="text-muted-foreground transition-colors hover:text-foreground"
+      activeProps={{ className: "!text-foreground underline decoration-primary decoration-2 underline-offset-[6px]" }}
+    >
+      {children}
+    </Link>
+  );
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
-      <body className="bg-slate-900">
+      <body>
         {children}
         <TanStackDevtools
           config={{
-            position: 'bottom-right',
+            position: "bottom-right",
           }}
           plugins={[
             {
-              name: 'Tanstack Router',
+              name: "Tanstack Router",
               render: <TanStackRouterDevtoolsPanel />,
             },
           ]}
@@ -92,5 +110,5 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
-  )
+  );
 }
