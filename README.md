@@ -53,6 +53,8 @@ It rewrites `src/lib/tessera.gen.ts` (settings in `tessera.config.ts`); `npm run
 node scripts/import-markdown-to-tessera.mjs
 ```
 
+**Rotating the site token.** `npm run tessera:rotate-token` replaces `TESSERA_TOKEN` with the Management SDK: it creates a new token with the same permissions, sets it in Vercel and `.env.local`, redeploys production, checks `/blog`, and only then revokes the old token. `npm run tessera:rotate-token -- --dry-run` prints the plan and changes nothing. It needs `TESSERA_MANAGEMENT_TOKEN` (with `settings:write`) in `.env.local`, the Vercel CLI logged in, and this folder linked (`vercel link`). A new token can't outlive the management token that creates it, so renew that one in the Studio first if it expires soon.
+
 **Upgrading the client.** `@tessera-cms/client` and `@tessera-cms/cli` install from GitHub tags. To upgrade, change the tag and run typegen again:
 
 ```bash
