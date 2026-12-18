@@ -8,13 +8,17 @@ import { readingMinutes } from "@/lib/utils";
 
 const getPost = createServerFn({ method: "GET" })
   .middleware([shortCacheMiddleware])
-  .validator((slug: string) => slug)
-  .handler(async ({ data: slug }) => {
-    return getPostWithHtml(slug);
+  .validator((input: { slug: string; preview?: string }) => input)
+  .handler(async ({ data }) => {
+    return getPostWithHtml(data.slug, data.preview);
   });
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => getPost({ data: params.slug }),
+  // `?preview=<token>`: the Studio's preview (Settings → Previews), which shows the draft.
+  validateSearch: (search: Record<string, unknown>): { preview?: string } =>
+    typeof search.preview === "string" && search.preview ? { preview: search.preview } : {},
+  loaderDeps: ({ search }) => ({ preview: search.preview }),
+  loader: ({ params, deps }) => getPost({ data: { slug: params.slug, preview: deps.preview } }),
   head: ({ loaderData }) => ({
     meta: [
       { title: loaderData?.title ?? "Post" },

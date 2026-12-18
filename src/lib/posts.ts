@@ -3,7 +3,7 @@ import { remark } from 'remark'
 import html from 'remark-html'
 import gfm from 'remark-gfm'
 import { graphql } from './tessera.gen'
-import { tessera } from './tessera'
+import { tessera, tesseraFor } from './tessera'
 
 export interface GalleryImage {
   src: string
@@ -62,9 +62,12 @@ export async function getPostSlugs(): Promise<string[]> {
   return (await getAllPosts()).map((post) => post.slug)
 }
 
-/** A published post from Tessera; throws notFound() for an unknown slug. */
-export async function getPostBySlug(slug: string): Promise<Post> {
-  const { post } = await tessera().request(POST_BY_SLUG, { slug })
+/**
+ * A post from Tessera: the published one, or its draft with a Studio preview token. Throws
+ * notFound() for an unknown slug.
+ */
+export async function getPostBySlug(slug: string, preview?: string): Promise<Post> {
+  const { post } = await tesseraFor(preview).request(POST_BY_SLUG, { slug })
   if (!post) throw notFound()
 
   const galleries: Record<string, GalleryImage[]> = {}
@@ -84,8 +87,11 @@ export async function getPostBySlug(slug: string): Promise<Post> {
   }
 }
 
-export async function getPostWithHtml(slug: string): Promise<Post & { html: string }> {
-  const post = await getPostBySlug(slug)
+export async function getPostWithHtml(
+  slug: string,
+  preview?: string,
+): Promise<Post & { html: string }> {
+  const post = await getPostBySlug(slug, preview)
   const processed = await remark().use(gfm).use(html).process(post.content)
   return {
     ...post,
