@@ -8,7 +8,7 @@ import { readingMinutes } from "@/lib/utils";
 
 const getPost = createServerFn({ method: "GET" })
   .middleware([shortCacheMiddleware])
-  .inputValidator((slug: string) => slug)
+  .validator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
     return getPostWithHtml(slug);
   });

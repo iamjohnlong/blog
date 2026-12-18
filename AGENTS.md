@@ -67,7 +67,7 @@ export const Route = createFileRoute('/blog/$slug')({
 // Always use staticFunctionMiddleware for SSG compatibility
 const getPost = createServerFn({ method: 'GET' })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((slug: string) => slug)
+  .validator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
     return getPostWithHtml(slug)
   })
