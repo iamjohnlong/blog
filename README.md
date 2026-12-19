@@ -1,10 +1,10 @@
 # Blog
 
-A blog built with TanStack Start, with its posts in the Tessera CMS.
+A blog built with TanStack Start, with its posts in the Zelto CMS.
 
 ## Features
 
-- **Markdown blog posts** edited in Tessera, with galleries and cover images from its asset library
+- **Markdown blog posts** edited in Zelto, with galleries and cover images from its asset library
 - **Server rendering per request**, so published changes show without a rebuild
 - **File-based routing** with TanStack Router
 - **Tailwind CSS v4** for styling
@@ -24,46 +24,46 @@ npm run build
 
 The home page is prerendered; `/blog` pages render on the server per request, so the build output (`dist/server` + `dist/client`) needs a server runtime rather than static hosting.
 
-## Content from Tessera
+## Content from Zelto
 
-Posts live in [Tessera](https://github.com/iamjohnlong/tessera-cms), not in this repository. Edit them at [cms.johnjlong.com](https://cms.johnjlong.com) → **Blog** project → Content → Post. A `Post` has `title`, `slug` (the URL), `date`, `description`, `coverImage`, `body` (Markdown) and `galleries`: each gallery has a `name` and a list of images with captions. In the body, `[section:name]` … `[/section]` shows that text beside the gallery called `name`, as before.
+Posts live in [Zelto](https://github.com/iamjohnlong/zelto), not in this repository. Edit them at [cms.johnjlong.com](https://cms.johnjlong.com) → **Blog** project → Content → Post. A `Post` has `title`, `slug` (the URL), `date`, `description`, `coverImage`, `body` (Markdown) and `galleries`: each gallery has a `name` and a list of images with captions. In the body, `[section:name]` … `[/section]` shows that text beside the gallery called `name`, as before.
 
-Published changes show on the next page load, with no rebuild: posts are fetched on the server, per request, from Tessera's Content API (`src/lib/posts.ts`). Responses carry `CDN-Cache-Control: max-age=60, stale-while-revalidate=300`, so behind a CDN a publish can take up to a minute to appear.
+Published changes show on the next page load, with no rebuild: posts are fetched on the server, per request, from Zelto's Content API (`src/lib/posts.ts`). Responses carry `CDN-Cache-Control: max-age=60, stale-while-revalidate=300`, so behind a CDN a publish can take up to a minute to appear.
 
 **Environment** (in `.env.local`, which is git-ignored; see `.env.example`, and set the same on the host):
 
 | Variable        | Value                                                                |
 | --------------- | -------------------------------------------------------------------- |
-| `TESSERA_URL`   | `https://decisive-cardinal-585.convex.site`                          |
-| `TESSERA_TOKEN` | an API token of the Blog project's `main` environment that reads PUBLISHED content only |
+| `ZELTO_URL`   | `https://decisive-cardinal-585.convex.site`                          |
+| `ZELTO_TOKEN` | an API token of the Blog project's `main` environment that reads PUBLISHED content only |
 
 The token is read on the server only and never sent to the browser.
 
-**Types.** The GraphQL queries in `src/lib/posts.ts` are typed by `tessera typegen`. After changing a query or the Post schema, run:
+**Types.** The GraphQL queries in `src/lib/posts.ts` are typed by `zelto typegen`. After changing a query or the Post schema, run:
 
 ```bash
 npm run typegen
 ```
 
-It rewrites `src/lib/tessera.gen.ts` (settings in `tessera.config.ts`); `npm run typegen -- --check` fails when it's out of date.
+It rewrites `src/lib/zelto.gen.ts` (settings in `zelto.config.ts`); `npm run typegen -- --check` fails when it's out of date.
 
-**Importing Markdown.** `scripts/import-markdown-to-tessera.mjs` created the Blog project, its schema and the posts from `content/posts/*.md` (images imported into Tessera's asset library). It skips posts whose slug is already in Tessera, so it's safe to run again; see its header comment for options. Once you no longer need it, `content/posts/` can be deleted.
+**Importing Markdown.** `scripts/import-markdown-to-zelto.mjs` created the Blog project, its schema and the posts from `content/posts/*.md` (images imported into Zelto's asset library). It skips posts whose slug is already in Zelto, so it's safe to run again; see its header comment for options. Once you no longer need it, `content/posts/` can be deleted.
 
 ```bash
-node scripts/import-markdown-to-tessera.mjs
+node scripts/import-markdown-to-zelto.mjs
 ```
 
-**Rotating the site token.** `npm run tessera:rotate-token` replaces `TESSERA_TOKEN` with the Management SDK: it creates a new token with the same permissions, sets it in Vercel and `.env.local`, redeploys production, checks `/blog`, and only then revokes the old token. `npm run tessera:rotate-token -- --dry-run` prints the plan and changes nothing. It needs `TESSERA_MANAGEMENT_TOKEN` (with `settings:write`) in `.env.local`, the Vercel CLI logged in, and this folder linked (`vercel link`). A new token can't outlive the management token that creates it, so renew that one in the Studio first if it expires soon.
+**Rotating the site token.** `npm run zelto:rotate-token` replaces `ZELTO_TOKEN` with the Management SDK: it creates a new token with the same permissions, sets it in Vercel and `.env.local`, redeploys production, checks `/blog`, and only then revokes the old token. `npm run zelto:rotate-token -- --dry-run` prints the plan and changes nothing. It needs `ZELTO_MANAGEMENT_TOKEN` (with `settings:write`) in `.env.local`, the Vercel CLI logged in, and this folder linked (`vercel link`). A new token can't outlive the management token that creates it, so renew that one in the Studio first if it expires soon.
 
-**Upgrading the client.** `@tessera-cms/client` and `@tessera-cms/cli` install from GitHub tags. To upgrade, change the tag and run typegen again:
+**Upgrading the client.** `@zelto/client` and `@zelto/cli` install from GitHub tags. To upgrade, change the tag and run typegen again:
 
 ```bash
-npm install github:iamjohnlong/tessera-cms#client-v0.2.0
-npm install -D github:iamjohnlong/tessera-cms#cli-v0.2.0
+npm install github:iamjohnlong/zelto#client-v0.2.0
+npm install -D github:iamjohnlong/zelto#cli-v0.2.0
 npm run typegen
 ```
 
-The tags are listed by `git ls-remote --tags https://github.com/iamjohnlong/tessera-cms`. The `overrides` in `package.json` keep the client's optional Solid peer and the CLI's TypeScript on this app's versions.
+The tags are listed by `git ls-remote --tags https://github.com/iamjohnlong/zelto`. The `overrides` in `package.json` keep the client's optional Solid peer and the CLI's TypeScript on this app's versions.
 
 ## Project Structure
 
@@ -71,23 +71,23 @@ The tags are listed by `git ls-remote --tags https://github.com/iamjohnlong/tess
 ├── content/
 │   └── posts/          # The Markdown the import script read (removable)
 ├── scripts/
-│   └── import-markdown-to-tessera.mjs
+│   └── import-markdown-to-zelto.mjs
 ├── src/
 │   ├── lib/
-│   │   ├── posts.ts    # Posts from Tessera's Content API
-│   │   ├── tessera.ts  # Server-side Tessera client
-│   │   └── tessera.gen.ts  # Generated by npm run typegen
+│   │   ├── posts.ts    # Posts from Zelto's Content API
+│   │   ├── zelto.ts  # Server-side Zelto client
+│   │   └── zelto.gen.ts  # Generated by npm run typegen
 │   └── routes/
 │       ├── __root.tsx  # Root layout with navigation
 │       ├── index.tsx   # Home page
 │       └── blog/
 │           ├── index.tsx    # Blog listing
 │           └── $slug.tsx    # Individual post
-├── tessera.config.ts   # typegen settings
+├── zelto.config.ts   # typegen settings
 ├── vite.config.ts      # Vite + TanStack Start config
 └── package.json
 ```
 
 ## Deployment
 
-The blog needs a host that runs TanStack Start's server (for example Vercel or Netlify with their TanStack Start support), with `TESSERA_URL` and `TESSERA_TOKEN` set in its environment.
+The blog needs a host that runs TanStack Start's server (for example Vercel or Netlify with their TanStack Start support), with `ZELTO_URL` and `ZELTO_TOKEN` set in its environment.

@@ -6,7 +6,7 @@ const FACTS: Array<[string, string]> = [
   ['based in', 'felt, idaho'],
   ['writing about', 'code · notes · travel'],
   ['built with', 'tanstack start · react 19'],
-  ['cms', 'tessera'],
+  ['cms', 'zelto'],
 ]
 
 function Home() {

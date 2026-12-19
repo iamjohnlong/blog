@@ -12,7 +12,7 @@ const config = defineConfig({
     devtools(),
     tailwindcss(),
     tanstackStart({
-      // Posts and the résumé come from Tessera per request, so a publish shows without a
+      // Posts and the résumé come from Zelto per request, so a publish shows without a
       // rebuild: only the other pages are prerendered.
       prerender: {
         enabled: true,

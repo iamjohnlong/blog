@@ -7,9 +7,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typegen": "node --env-file-if-exists=.env.local node_modules/@tessera-cms/cli/dist/tessera.js typegen",
-    "tessera:resume": "node --env-file=.env.local scripts/tessera-resume.ts",
-    "tessera:rotate-token": "node --env-file=.env.local scripts/rotate-site-token.ts"
+    "typegen": "node --env-file-if-exists=.env.local node_modules/@zelto/cli/dist/zelto.js typegen",
+    "zelto:resume": "node --env-file=.env.local scripts/zelto-resume.ts",
+    "zelto:rotate-token": "node --env-file=.env.local scripts/rotate-site-token.ts"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",
@@ -20,7 +20,7 @@
     "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "^1.170.1",
     "@tanstack/router-plugin": "^1.170.1",
-    "@tessera-cms/client": "github:iamjohnlong/tessera-cms#client-v0.1.0",
+    "@zelto/client": "github:iamjohnlong/zelto#client-v0.2.0",
     "animejs": "^4.3.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -40,8 +40,8 @@
   },
   "devDependencies": {
     "@tanstack/devtools-vite": "^0.8.8",
-    "@tessera-cms/cli": "github:iamjohnlong/tessera-cms#cli-v0.1.0",
-    "@tessera-cms/management": "github:iamjohnlong/tessera-cms#management-v0.1.0",
+    "@zelto/cli": "github:iamjohnlong/zelto#cli-v0.2.0",
+    "@zelto/management": "github:iamjohnlong/zelto#management-v0.2.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.10.2",
@@ -57,10 +57,10 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "@tessera-cms/client": {
+    "@zelto/client": {
       "solid-js": "^1.9.11"
     },
-    "@tessera-cms/cli": {
+    "@zelto/cli": {
       "typescript": "$typescript"
     }
   }

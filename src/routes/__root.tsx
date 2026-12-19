@@ -61,7 +61,7 @@ function RootComponent() {
         <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-2 border-t border-border px-6 py-8 font-mono text-xs text-muted-foreground">
           <span>© {new Date().getFullYear()} my-blog</span>
           <span>
-            published via <span className="text-foreground/80">tessera</span>
+            published via <span className="text-foreground/80">zelto</span>
           </span>
         </div>
       </footer>

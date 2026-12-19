@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * Puts the résumé into Tessera with the Management SDK (@tessera-cms/management): the schema,
+ * Puts the résumé into Zelto with the Management SDK (@zelto/management): the schema,
  * then the `Resume` singleton from scripts/resume-data.ts. Safe to run again: once the résumé is
- * in Tessera, the Studio's copy wins, and the seed is written over it only with --overwrite.
+ * in Zelto, the Studio's copy wins, and the seed is written over it only with --overwrite.
  *
  * Usage:
- *   node --env-file=.env.local scripts/tessera-resume.ts [--overwrite]
+ *   node --env-file=.env.local scripts/zelto-resume.ts [--overwrite]
  *
  * Environment:
- *   TESSERA_URL               HTTP actions URL (https://<deployment>.convex.site)
- *   TESSERA_MANAGEMENT_TOKEN  token of the blog's main environment with schema:write,
+ *   ZELTO_URL               HTTP actions URL (https://<deployment>.convex.site)
+ *   ZELTO_MANAGEMENT_TOKEN  token of the blog's main environment with schema:write,
  *                             settings:write, content:read/create/update/publish on DRAFT and
  *                             PUBLISHED
- *   TESSERA_TOKEN             the site's published-only read token, used to check the result
+ *   ZELTO_TOKEN             the site's published-only read token, used to check the result
  *
  * Steps:
  *   1. viewer(): which project, environment and permissions the token has;
@@ -24,8 +24,8 @@
  *   5. tokens.revoke(), and a read of the published résumé with the site's own token.
  */
 import { randomBytes } from 'node:crypto'
-import { createHttpClient } from '@tessera-cms/client'
-import { ApiError, ManagementClient } from '@tessera-cms/management'
+import { createHttpClient } from '@zelto/client'
+import { ApiError, ManagementClient } from '@zelto/management'
 import { resumeSeed, type ResumeRoleSeed } from './resume-data.ts'
 
 // The SDK takes SchemaOp[] but doesn't export the type, so it's read off the method.
@@ -35,17 +35,17 @@ type ModelDef = Extract<SchemaOp, { op: 'createModel' }>['model']
 type FieldDef = ModelDef['fields'][number]
 
 const overwrite = process.argv.includes('--overwrite')
-const url = requireEnv('TESSERA_URL')
-const tessera = new ManagementClient({ url, token: requireEnv('TESSERA_MANAGEMENT_TOKEN') })
-const readToken = requireEnv('TESSERA_TOKEN')
+const url = requireEnv('ZELTO_URL')
+const zelto = new ManagementClient({ url, token: requireEnv('ZELTO_MANAGEMENT_TOKEN') })
+const readToken = requireEnv('ZELTO_TOKEN')
 
 function requireEnv(name: string): string {
   const value = process.env[name]
-  if (!value) throw new Error(`Set ${name} (see the header of scripts/tessera-resume.ts)`)
+  if (!value) throw new Error(`Set ${name} (see the header of scripts/zelto-resume.ts)`)
   return value
 }
 
-/** Same shape as Tessera's own ids: `${prefix}_` and 12 chars of [a-z0-9]. */
+/** Same shape as Zelto's own ids: `${prefix}_` and 12 chars of [a-z0-9]. */
 function newId(prefix: 'mdl' | 'fld'): string {
   const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789'
   return `${prefix}_${Array.from(randomBytes(12), (byte) => alphabet[byte % alphabet.length]).join('')}`
@@ -69,14 +69,14 @@ function field(apiId: string, displayName: string, type: FieldDef['type'], extra
 }
 
 // 1. Who am I?
-const viewer = await tessera.viewer()
+const viewer = await zelto.viewer()
 console.log(
   `1. viewer: project ${viewer.project}, environment ${viewer.environment}, schema v${viewer.schemaVersion}, ` +
     `token "${viewer.token.name}" [${viewer.token.permissions.join(', ')}]`,
 )
 
 // 2. Schema.
-const { schemaVersion, snapshot } = await tessera.schema.get()
+const { schemaVersion, snapshot } = await zelto.schema.get()
 const existing = (apiId: string) => snapshot.models.find((model) => model.apiId === apiId)
 const modelId = (apiId: string) => existing(apiId)?.id ?? newId('mdl')
 const ids = { skillGroup: modelId('ResumeSkillGroup'), role: modelId('ResumeRole'), resume: modelId('Resume') }
@@ -157,10 +157,10 @@ if (ops.length === 0) {
   console.log(`2. schema: up to date at v${schemaVersion}`)
 } else {
   try {
-    const applied = await tessera.schema.apply({
+    const applied = await zelto.schema.apply({
       baseSchemaVersion: schemaVersion,
       ops,
-      title: 'Résumé (scripts/tessera-resume.ts)',
+      title: 'Résumé (scripts/zelto-resume.ts)',
       confirmDestructive: false,
     })
     console.log(
@@ -174,7 +174,7 @@ if (ops.length === 0) {
 }
 
 // 3. A short-lived token with only what the content write needs.
-const { token: contentToken, apiToken } = await tessera.tokens.create({
+const { token: contentToken, apiToken } = await zelto.tokens.create({
   name: 'Résumé import (temporary)',
   permissions: ['content:read', 'content:create', 'content:update', 'content:publish'],
   stages: ['DRAFT', 'PUBLISHED'],
@@ -251,7 +251,7 @@ try {
     )
   }
 } finally {
-  await tessera.tokens.revoke(apiToken.id)
+  await zelto.tokens.revoke(apiToken.id)
   console.log(`5. tokens.revoke: ${apiToken.prefix}… revoked`)
 }
 

@@ -1,27 +1,28 @@
 #!/usr/bin/env node
 /**
- * Imports content/posts/*.md into the Tessera project "blog" as published Post entries.
+ * Imports content/posts/*.md into the Zelto project "blog" as published Post entries.
  *
  * Usage:
- *   node scripts/import-markdown-to-tessera.mjs                  # project + schema + posts
- *   node scripts/import-markdown-to-tessera.mjs --create-token   # also a read token in .env.local
+ *   node scripts/import-markdown-to-zelto.mjs                  # project + schema + posts
+ *   node scripts/import-markdown-to-zelto.mjs --create-token   # also a read token in .env.local
  *
  * Environment (all optional):
- *   TESSERA_URL         HTTP actions URL; default https://decisive-cardinal-585.convex.site
- *   TESSERA_CONVEX_URL  Convex URL; default: TESSERA_URL with .convex.site → .convex.cloud
- *   TESSERA_USERNAME    Studio user; default "owner"
- *   TESSERA_PASSWORD    its password; default: macOS Keychain, service
- *                       "Tessera cms.johnjlong.com", account TESSERA_USERNAME
+ *   ZELTO_URL         HTTP actions URL; default https://decisive-cardinal-585.convex.site
+ *   ZELTO_CONVEX_URL  Convex URL; default: ZELTO_URL with .convex.site → .convex.cloud
+ *   ZELTO_USERNAME    Studio user; default "owner"
+ *   ZELTO_PASSWORD    its password; default: macOS Keychain, service
+ *                       "Tessera cms.johnjlong.com" (the item's name from before the rename to
+ *                       Zelto), account ZELTO_USERNAME
  *
  * Signs in once, then:
  *   1. creates the project "blog" (Blog) when it's missing;
  *   2. applies the schema through a changeset (source "code"): the Post model and the Gallery and
  *      GalleryImage components, adding only the models and fields that are missing;
- *   3. for each post whose slug isn't in Tessera yet: imports its cover and gallery images into
+ *   3. for each post whose slug isn't in Zelto yet: imports its cover and gallery images into
  *      the asset library from their URLs (alt text from the caption or title), creates the entry
  *      and publishes it. Posts already there are skipped (published if they're only drafts);
  *   4. with --create-token: creates the API token "Blog site (published, read-only)" on the
- *      main environment (content:read, PUBLISHED only) and writes TESSERA_URL and TESSERA_TOKEN
+ *      main environment (content:read, PUBLISHED only) and writes ZELTO_URL and ZELTO_TOKEN
  *      into .env.local. The token is never printed.
  */
 import { execFileSync } from "node:child_process";
@@ -43,13 +44,13 @@ const PROJECT_NAME = "Blog";
 const LOCALE = "en";
 const TOKEN_NAME = "Blog site (published, read-only)";
 
-const siteUrl = process.env.TESSERA_URL ?? "https://decisive-cardinal-585.convex.site";
-const convexUrl = process.env.TESSERA_CONVEX_URL ?? siteUrl.replace(/\.convex\.site\/?$/, ".convex.cloud");
-const username = process.env.TESSERA_USERNAME ?? "owner";
+const siteUrl = process.env.ZELTO_URL ?? "https://decisive-cardinal-585.convex.site";
+const convexUrl = process.env.ZELTO_CONVEX_URL ?? siteUrl.replace(/\.convex\.site\/?$/, ".convex.cloud");
+const username = process.env.ZELTO_USERNAME ?? "owner";
 const createToken = process.argv.includes("--create-token");
 
 function readPassword() {
-  if (process.env.TESSERA_PASSWORD) return process.env.TESSERA_PASSWORD;
+  if (process.env.ZELTO_PASSWORD) return process.env.ZELTO_PASSWORD;
   return execFileSync(
     "security",
     ["find-generic-password", "-a", username, "-s", "Tessera cms.johnjlong.com", "-w"],
@@ -185,7 +186,7 @@ for (const model of desired) {
 if (ops.length > 0) {
   const changesetId = await client.mutation(api.changesets.propose, {
     environmentId,
-    title: "Blog schema (import-markdown-to-tessera)",
+    title: "Blog schema (import-markdown-to-zelto)",
     source: "code",
     ops,
   });
@@ -231,7 +232,7 @@ for (const file of files) {
       await client.mutation(api.entries.publish, { entryId: entry.id });
       console.log(`Published existing draft ${slug}`);
     } else {
-      console.log(`Skipped ${slug} (already in Tessera)`);
+      console.log(`Skipped ${slug} (already in Zelto)`);
     }
     continue;
   }
@@ -275,8 +276,8 @@ if (createToken) {
   const tokens = await client.query(api.apiTokens.list, { projectId: project._id });
   const envText = fs.existsSync(envFile) ? fs.readFileSync(envFile, "utf8") : "";
   const old = tokens.find((token) => token.name === TOKEN_NAME && token.environmentId === environmentId);
-  if (old && /^TESSERA_TOKEN=.+/m.test(envText)) {
-    console.log(`Token "${TOKEN_NAME}" exists and .env.local has TESSERA_TOKEN; left as is`);
+  if (old && /^ZELTO_TOKEN=.+/m.test(envText)) {
+    console.log(`Token "${TOKEN_NAME}" exists and .env.local has ZELTO_TOKEN; left as is`);
   } else {
     // A token's secret is shown only once: replace a token whose secret isn't in .env.local.
     if (old) await client.mutation(api.apiTokens.revoke, { tokenId: old._id });
@@ -286,7 +287,7 @@ if (createToken) {
       permissions: ["content:read"],
       stages: ["PUBLISHED"],
     });
-    const values = { TESSERA_URL: siteUrl, TESSERA_TOKEN: token };
+    const values = { ZELTO_URL: siteUrl, ZELTO_TOKEN: token };
     let next = envText;
     for (const [key, value] of Object.entries(values)) {
       const line = `${key}=${value}`;

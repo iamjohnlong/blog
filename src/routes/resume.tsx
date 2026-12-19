@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { shortCacheMiddleware } from '@/lib/tessera'
+import { shortCacheMiddleware } from '@/lib/zelto'
 import { getResume, type Resume } from '@/lib/resume'
 
 const fetchResume = createServerFn({ method: 'GET' })

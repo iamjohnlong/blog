@@ -2,8 +2,8 @@ import { notFound } from '@tanstack/react-router'
 import { remark } from 'remark'
 import html from 'remark-html'
 import gfm from 'remark-gfm'
-import { graphql } from './tessera.gen'
-import { tessera, tesseraFor } from './tessera'
+import { graphql } from './zelto.gen'
+import { zelto, zeltoFor } from './zelto'
 
 export interface GalleryImage {
   src: string
@@ -63,11 +63,11 @@ export async function getPostSlugs(): Promise<string[]> {
 }
 
 /**
- * A post from Tessera: the published one, or its draft with a Studio preview token. Throws
+ * A post from Zelto: the published one, or its draft with a Studio preview token. Throws
  * notFound() for an unknown slug.
  */
 export async function getPostBySlug(slug: string, preview?: string): Promise<Post> {
-  const { post } = await tesseraFor(preview).request(POST_BY_SLUG, { slug })
+  const { post } = await zeltoFor(preview).request(POST_BY_SLUG, { slug })
   if (!post) throw notFound()
 
   const galleries: Record<string, GalleryImage[]> = {}
@@ -100,6 +100,6 @@ export async function getPostWithHtml(
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
-  const { posts } = await tessera().request(POST_LIST)
+  const { posts } = await zelto().request(POST_LIST)
   return posts.map(toMeta)
 }

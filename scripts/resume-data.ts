@@ -1,6 +1,6 @@
 /**
- * John Long's résumé as the Tessera `Resume` singleton holds it: the seed that
- * scripts/tessera-resume.ts writes. Dates are the first of the month (YYYY-MM-01); a role
+ * John Long's résumé as the Zelto `Resume` singleton holds it: the seed that
+ * scripts/zelto-resume.ts writes. Dates are the first of the month (YYYY-MM-01); a role
  * without `endDate` is current.
  */
 export interface ResumeRoleSeed {

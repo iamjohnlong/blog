@@ -1,6 +1,6 @@
 import { notFound } from '@tanstack/react-router'
-import { graphql, type ResumeQuery } from './tessera.gen'
-import { tessera } from './tessera'
+import { graphql, type ResumeQuery } from './zelto.gen'
+import { zelto } from './zelto'
 
 const RESUME = graphql(`query Resume {
   resume {
@@ -53,9 +53,9 @@ function toRole(role: RoleFields): ResumeRole {
   }
 }
 
-/** The published `Resume` singleton from Tessera; throws notFound() while there is none. */
+/** The published `Resume` singleton from Zelto; throws notFound() while there is none. */
 export async function getResume(): Promise<Resume> {
-  const { resume } = await tessera().request(RESUME)
+  const { resume } = await zelto().request(RESUME)
   if (!resume) throw notFound()
   return {
     name: resume.name ?? '',

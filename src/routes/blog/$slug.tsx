@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { shortCacheMiddleware } from "@/lib/tessera";
+import { shortCacheMiddleware } from "@/lib/zelto";
 import { getPostWithHtml } from "@/lib/posts";
 import { BlogContent } from "@/components/BlogContent";
 import { ReadingProgress } from "@/components/ReadingProgress";

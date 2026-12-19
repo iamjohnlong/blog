@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { shortCacheMiddleware } from '@/lib/tessera'
+import { shortCacheMiddleware } from '@/lib/zelto'
 import { getAllPosts, type PostMeta } from '@/lib/posts'
 
 const getPosts = createServerFn({ method: 'GET' })

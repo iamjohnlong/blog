@@ -1,20 +1,20 @@
 import { createMiddleware, createServerOnlyFn } from '@tanstack/react-start'
 import { removeResponseHeader, setResponseHeader } from '@tanstack/react-start/server'
-import { createHttpClient, type HttpClient } from '@tessera-cms/client'
+import { createHttpClient, type HttpClient } from '@zelto/client'
 
 let client: HttpClient | undefined
 
 /**
- * The Tessera Content API client, server side only: it reads TESSERA_URL and TESSERA_TOKEN
+ * The Zelto Content API client, server side only: it reads ZELTO_URL and ZELTO_TOKEN
  * (a published-only read token) from the server's environment, so the token never reaches the
  * browser.
  */
-export function tessera(): HttpClient {
+export function zelto(): HttpClient {
   if (client) return client
-  const url = process.env.TESSERA_URL
-  const token = process.env.TESSERA_TOKEN
+  const url = process.env.ZELTO_URL
+  const token = process.env.ZELTO_TOKEN
   if (!url || !token) {
-    throw new Error('Set TESSERA_URL and TESSERA_TOKEN (see .env.example)')
+    throw new Error('Set ZELTO_URL and ZELTO_TOKEN (see .env.example)')
   }
   client = createHttpClient({ url, token, fetchOptions: { cache: 'no-store' } })
   return client
@@ -26,10 +26,10 @@ export function tessera(): HttpClient {
  * tokens read drafts, so the same queries show unpublished changes. The response then stays out of
  * every shared cache and out of search engines (`previewResponse`).
  */
-export function tesseraFor(preview: string | undefined): HttpClient {
-  if (!preview) return tessera()
-  const url = process.env.TESSERA_URL
-  if (!url) throw new Error('Set TESSERA_URL (see .env.example)')
+export function zeltoFor(preview: string | undefined): HttpClient {
+  if (!preview) return zelto()
+  const url = process.env.ZELTO_URL
+  if (!url) throw new Error('Set ZELTO_URL (see .env.example)')
   previewResponse()
   return createHttpClient({ url, token: preview, fetchOptions: { cache: 'no-store' } })
 }
