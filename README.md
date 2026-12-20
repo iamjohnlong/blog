@@ -39,6 +39,8 @@ Published changes show on the next page load, with no rebuild: posts are fetched
 
 The token is read on the server only and never sent to the browser.
 
+**Draft previews.** The Studio's **Preview** button (and **Share** links) open a post as `/blog/<slug>?preview=<token>`, set under the Blog project's Settings → Previews as `https://www.johnjlong.com/blog/{slug}?preview={token}`. With `?preview=`, the server reads the DRAFT stage with that short-lived token instead of `ZELTO_TOKEN`, so unpublished posts and changes show. Those responses are `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`, and skip the CDN header, so drafts are never cached or indexed. Without the parameter nothing changes.
+
 **Types.** The GraphQL queries in `src/lib/posts.ts` are typed by `zelto typegen`. After changing a query or the Post schema, run:
 
 ```bash

@@ -2,46 +2,50 @@
 
 ## Project Overview
 
-Static blog built with TanStack Start and React 19. Markdown posts with YAML frontmatter are pre-rendered to static HTML at build time. Features swipeable image galleries embedded in content.
+A blog built with TanStack Start and React 19, deployed on Vercel at www.johnjlong.com. Posts and the résumé live in the Zelto CMS (cms.johnjlong.com, Blog project) and are fetched on the server per request, so a publish shows without a rebuild. Posts have swipeable image galleries; `[section:name]` … `[/section]` in a body shows that text beside the gallery called `name`.
 
 ## Architecture & Data Flow
 
 ```
-content/posts/*.md → src/lib/posts.ts → Server Functions → Routes → Static HTML
-                          ↓
-                    gray-matter (frontmatter)
-                    remark (markdown → HTML)
-                          ↓
-                    BlogContent component
-                          ↓
-                    Gallery components (Embla carousel)
+Zelto Content API (GraphQL) → src/lib/zelto.ts (client, server only)
+                                    ↓
+                    src/lib/posts.ts, src/lib/resume.ts (queries typed by src/lib/zelto.gen.ts)
+                                    ↓
+                    server functions (createServerFn) → routes → BlogContent, galleries
 ```
 
 **Key flow:**
-1. Markdown files in `content/posts/` define posts with YAML frontmatter
-2. `src/lib/posts.ts` reads files, parses frontmatter (gray-matter), converts to HTML (remark)
-3. Server functions with `staticFunctionMiddleware` load data at build time
-4. TanStack Start prerenders all pages by crawling links from `/`
-5. Galleries are defined in frontmatter, rendered via `[gallery:id]` placeholders in content
+1. `src/lib/zelto.ts` creates the Content API client from `ZELTO_URL` and `ZELTO_TOKEN` (a published-only read token that never expires); it runs on the server only, so the token never reaches the browser.
+2. `src/lib/posts.ts` queries posts (Markdown bodies converted to HTML with remark); `src/lib/resume.ts` reads the `Resume` singleton.
+3. Routes load them through server functions with `shortCacheMiddleware`: `CDN-Cache-Control: max-age=60, stale-while-revalidate=300`.
+4. Draft previews: `/blog/<slug>?preview=<token>` (the Studio's Preview and Share links) reads the DRAFT stage with that token instead; those responses are `private, no-store` and `noindex`, and skip the CDN header.
+5. Only pages without Zelto content are prerendered (`vite.config.ts`).
 
 ## Key Directories
 
 | Directory | Purpose |
 |-----------|---------|
-| `src/routes/` | File-based routing (TanStack Router) |
-| `src/components/` | React components (Gallery, BlogContent) |
-| `src/lib/` | Utilities (posts.ts for markdown processing) |
-| `content/posts/` | Markdown blog posts |
-| `dist/client/` | Static HTML output (after build) |
+| `src/routes/` | File-based routing (TanStack Router): `/`, `/blog`, `/blog/$slug`, `/resume` |
+| `src/components/` | React components (BlogContent, galleries, reading progress) |
+| `src/lib/` | The Zelto client and queries, typegen output, utilities |
+| `scripts/` | Management SDK scripts: résumé import, site token rotation, the original Markdown import |
+| `content/posts/` | The Markdown posts as they were before the import into Zelto (no longer read) |
 
 ## Development Commands
 
 ```bash
-npm run dev      # Start dev server on port 3000
-npm run build    # Build + prerender static HTML
-npm run preview  # Preview production build
-npm run test     # Run vitest tests
+npm run dev                  # Dev server on port 3000 (needs ZELTO_URL and ZELTO_TOKEN in .env.local)
+npm run build                # Build for the host (.vercel/output on Vercel, .output locally)
+npm run preview              # Preview the production build
+npm run test                 # Vitest
+npm run typegen              # Regenerate src/lib/zelto.gen.ts after changing a query or the schema
+npm run zelto:resume         # Put the résumé into Zelto (Management SDK)
+npm run zelto:rotate-token   # Replace ZELTO_TOKEN in Vercel and .env.local, then revoke the old one
 ```
+
+## Docs
+
+Every change that adds or changes behavior updates the docs in the same commit: README.md for what a person running or editing the blog needs to know (environment, previews, scripts), and this file for architecture and conventions.
 
 ## Code Conventions & Patterns
 
@@ -62,15 +66,14 @@ export const Route = createFileRoute('/blog/$slug')({
 })
 ```
 
-### Server Functions (Static)
+### Server Functions
 ```typescript
-// Always use staticFunctionMiddleware for SSG compatibility
+// Zelto content is read per request; shortCacheMiddleware sets the CDN cache headers
+// (and private, no-store for previews).
 const getPost = createServerFn({ method: 'GET' })
-  .middleware([staticFunctionMiddleware])
-  .validator((slug: string) => slug)
-  .handler(async ({ data: slug }) => {
-    return getPostWithHtml(slug)
-  })
+  .middleware([shortCacheMiddleware])
+  .validator((input: { slug: string; preview?: string }) => input)
+  .handler(async ({ data }) => getPostWithHtml(data.slug, data.preview))
 ```
 
 ### Styling
@@ -90,42 +93,23 @@ const getPost = createServerFn({ method: 'GET' })
 
 | File | Purpose |
 |------|---------|
-| `vite.config.ts` | Vite + TanStack Start config, prerender settings |
-| `src/router.tsx` | Router instance creation |
-| `src/routes/__root.tsx` | Root layout, HTML shell, navigation |
-| `src/lib/posts.ts` | Markdown processing API |
-| `src/components/Gallery.tsx` | Embla carousel image gallery |
+| `vite.config.ts` | Vite + TanStack Start config; prerenders only pages without Zelto content |
+| `zelto.config.ts` | Typegen settings |
+| `src/lib/zelto.ts` | The Content API client (server only), preview tokens, cache middleware |
+| `src/lib/posts.ts` | Post queries and Markdown → HTML |
+| `src/lib/resume.ts` | The résumé singleton |
+| `src/lib/zelto.gen.ts` | Typegen output (DO NOT EDIT; `npm run typegen`) |
 | `src/routeTree.gen.ts` | Auto-generated route tree (DO NOT EDIT) |
 
 ## Content Schema
 
-### Frontmatter (YAML)
-```yaml
----
-title: Post Title           # required
-date: 2026-02-14            # required, YYYY-MM-DD
-description: Brief summary  # required
-image: https://...          # optional, cover image URL
-galleries:                  # optional
-  gallery-id:
-    - src: https://...
-      alt: Alt text         # optional
-      caption: Caption      # optional
----
-```
-
-### Gallery Placeholder
-Insert in markdown content: `[gallery:gallery-id]`
-
-### File Naming
-- Filename becomes slug: `my-post.md` → `/blog/my-post`
-- Use kebab-case for filenames
+Posts are entries of the `Post` model in Zelto: `title`, `slug` (the URL), `date`, `description`, `coverImage`, `body` (Markdown) and `galleries` (each a `name` and images with captions). Change the schema in the Studio (or with the Management SDK), then run `npm run typegen`.
 
 ## Runtime & Tooling
 
 - **Runtime:** Node.js (not Bun)
 - **Package manager:** npm
-- **Build:** Vite 7.x
+- **Build:** Vite 8.x (Nitro for the server output)
 - **Framework:** TanStack Start 1.x with React 19
 - **CSS:** Tailwind CSS v4 (Vite plugin, no config file)
 
@@ -137,14 +121,4 @@ Insert in markdown content: `[gallery:gallery-id]`
 
 ## Prerendering
 
-Static HTML generation is configured in `vite.config.ts`:
-```typescript
-tanstackStart({
-  prerender: {
-    enabled: true,
-    crawlLinks: true,  // Discovers all pages from /
-  },
-})
-```
-
-Output goes to `dist/client/` with folder structure matching routes.
+`vite.config.ts` prerenders by crawling links from `/`, except `/blog/*` and `/resume`, which come from Zelto per request.
