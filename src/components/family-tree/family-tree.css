@@ -95,8 +95,7 @@
   /* Her side glows on the left, his on the right, drifting slowly. */
   & {
     position: fixed;
-    /* Fills the page below the site header. */
-    inset: 3.5rem 0 0;
+    inset: 0;
     /* clip, not hidden: the oversized glow layer must never make the app scrollable by focus. */
     overflow: clip;
     background: radial-gradient(120% 90% at 50% 50%, #142224, var(--bg));
@@ -473,20 +472,47 @@
   .keys { display: flex; align-items: center; gap: 4px; margin-left: auto; color: var(--tree-muted); font-size: 12px; white-space: nowrap; }
   .dock:has(.year) .keys { display: none; }
 
+  /* The drawer's look; src/components/ui/drawer.tsx places and moves it. */
   .panel {
-    position: absolute;
-    z-index: 3;
-    inset: 0 0 0 auto;
-    width: 370px;
+    --panel-bg: rgb(18 28 29);
+    --drawer-bleed-background: var(--panel-bg);
+    border-color: var(--glass-edge);
+    background: var(--panel-bg);
+    color: var(--text);
+    font-size: 15px;
+    box-shadow: 0 0 50px rgb(0 0 0 / 0.4);
+  }
+  .panel[data-swipe-axis='x'] { width: 370px; border-radius: 0; }
+  .panel-scroll {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
-    padding: 0 26px 40px;
-    border-left: 1px solid var(--glass-edge);
-    background: rgb(18 28 29 / 0.96);
-    box-shadow: -20px 0 50px rgb(0 0 0 / 0.4);
-    animation: family-tree-panel-in 300ms var(--ease);
+    /* Part of a drawer that is not fully up is below the screen; the padding lets its end scroll into view. */
+    padding: 0 26px calc(40px + var(--drawer-snap-point-offset, 0px));
   }
+  .panel [data-slot='drawer-swipe-handle']::after { background: rgb(255 255 255 / 0.35); }
+  .menu-button { display: none; }
+  .menu { padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
+  .menu h2 { margin: 10px 0 12px; }
+  .menu-row {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: var(--raised);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .menu-row small { grid-column: 2; color: var(--tree-muted); font-size: 13px; font-weight: 400; }
+  .menu .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .menu .legend button { min-height: 44px; border-radius: 14px; box-shadow: none; }
+
   .hero {
     margin: 0 -26px 16px;
     padding: 30px 26px 20px;
@@ -577,12 +603,12 @@
   }
 
   @media (min-width: 761px) {
-    &:has(.panel) .canvas { right: 370px; bottom: 104px; }
-    &:has(.panel) .dock { right: 390px; }
-    &:has(.panel) .stats,
-    &:has(.panel) .keys,
-    &:has(.panel) .canvas .react-flow__minimap { display: none; }
-    &:has(.panel) .tour { left: calc((100% - 370px) / 2); }
+    &[data-panel] .canvas { right: 370px; bottom: 104px; }
+    &[data-panel] .dock { right: 390px; }
+    &[data-panel] .stats,
+    &[data-panel] .keys,
+    &[data-panel] .canvas .react-flow__minimap { display: none; }
+    &[data-panel] .tour { left: calc((100% - 370px) / 2); }
   }
 
   @media (max-width: 1000px) {
@@ -590,26 +616,37 @@
   }
 
   @media (max-width: 760px) {
-    header { left: 16px; right: 16px; }
-    header h1 { font-size: 21px; }
-    header input, header input:focus { width: 200px; }
-    .canvas .react-flow__minimap { display: none; }
-    .canvas { inset: 110px 0 124px; }
-    .tour { top: 118px; }
-    .dock { left: 16px; right: 16px; }
-    .legend button { min-height: 30px; padding: 2px 9px; font-size: 12px; }
-    .time input[type='range'] { width: 120px; }
-    .panel {
-      inset: auto 0 0;
-      width: auto;
-      height: 55%;
-      border-top: 1px solid var(--glass-edge);
-      border-left: 0;
-      border-radius: 20px 20px 0 0;
-      animation-name: family-tree-sheet-in;
+    header { top: 12px; left: 16px; right: 16px; gap: 10px; }
+    header h1 { flex: 1; margin: 0; font-size: clamp(15px, 4.6vw, 20px); white-space: nowrap; }
+    header form { order: 1; width: 100%; }
+    header input, header input:focus { width: 100%; padding-block: 10px; font-size: 16px; }
+    .search-key, .surprise { display: none; }
+    .menu-button {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--glass-edge);
+      border-radius: 50%;
+      background: var(--glass);
     }
-    &:has(.panel) .canvas { bottom: 55%; }
-    &:has(.panel) .dock { display: none; }
+    .menu-button[data-active] { border-color: var(--text); background: var(--raised); }
+    .canvas { inset: 116px 0 0; }
+    /* Fingers pinch to zoom and pan; only "show everything" needs a button. */
+    .canvas .react-flow__minimap,
+    .canvas .react-flow__controls-zoomin,
+    .canvas .react-flow__controls-zoomout { display: none; }
+    .canvas .react-flow__controls { inset: 0 0 auto auto; }
+    .tour { top: 122px; white-space: nowrap; }
+    .dock { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .time { display: grid; flex: 1; grid-template-columns: auto 1fr auto auto; gap: 2px 12px; padding: 10px 14px; border-radius: 18px; }
+    .time .play { width: 36px; height: 36px; }
+    .time input[type='range'] { width: 100%; }
+    .time .alive { grid-column: 2 / -1; grid-row: 2; }
+    .time-close { width: 32px; height: 32px; border-radius: 50%; background: var(--raised); font-size: 18px; line-height: 1; }
+    &[data-panel] .canvas { bottom: calc(var(--panel-share) * 100dvh); }
+    &[data-panel] .dock,
+    &[data-panel] .canvas .react-flow__controls { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -648,10 +685,3 @@
   from { opacity: 0; transform: translateY(6px) scale(0.97); }
 }
 
-@keyframes family-tree-panel-in {
-  from { opacity: 0; transform: translateX(24px); }
-}
-
-@keyframes family-tree-sheet-in {
-  from { transform: translateY(40px); opacity: 0; }
-}

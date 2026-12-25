@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
+import { SlidersHorizontal } from 'lucide-react'
 import { PersonPanel } from '@/components/family-tree/PersonPanel'
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { TreeCanvas } from '@/components/family-tree/TreeCanvas'
 import { evidenceLevels, evidenceText } from '@/lib/family-tree/evidence'
 import { family, lifespan, people, stats, step } from '@/lib/family-tree/family'
@@ -12,6 +15,10 @@ import './family-tree.css'
 const usedLevels = evidenceLevels.filter((level) => family.people.some((p) => p.evidence === level))
 /** People with something to read, for "Surprise me". */
 const storied = family.people.filter((p) => p.story.length > 0 || p.summary)
+/** Heights the drawer rests at on a phone, as shares of the screen: just the name, half, and full. */
+const PEEK = 0.3
+const HALF = 0.55
+const SNAP_POINTS = [PEEK, HALF, 1]
 const TOUR_STEP_MS = 1600
 const PLAY_MS_PER_YEAR = 55
 
@@ -27,6 +34,14 @@ export function FamilyTree() {
   const [playing, setPlaying] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
   const selected = personId ? people.get(personId) : undefined
+  const isPhone = useMediaQuery('(max-width: 760px)')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [root, setRoot] = useState<HTMLElement | null>(null)
+  const [snap, setSnap] = useState<number | string | null>(HALF)
+  // The drawer keeps showing the last person while it slides away, and opens half way each time.
+  const [shown, setShown] = useState(selected)
+  if (selected && selected !== shown) setShown(selected)
+  if (!selected && snap !== HALF) setSnap(HALF)
 
   const select = useCallback(
     (id: string | undefined) => {
@@ -60,8 +75,9 @@ export function FamilyTree() {
   }
   useEffect(() => {
     const listener = (e: KeyboardEvent) => keys.current(e)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
+    // Captured, because the drawer stops arrow keys pressed inside it.
+    window.addEventListener('keydown', listener, true)
+    return () => window.removeEventListener('keydown', listener, true)
   }, [])
 
   useEffect(() => {
@@ -95,8 +111,70 @@ export function FamilyTree() {
   const alive = year === undefined ? 0 : family.people.filter((p) => era(p, year) === 'alive').length
   const maybe = year === undefined ? 0 : family.people.filter((p) => era(p, year) === 'maybe').length
 
+  const filters = (
+    <div className="legend" role="group" aria-label="Highlight by evidence">
+      {usedLevels.map((level) => (
+        <button
+          key={level}
+          type="button"
+          title={evidenceText[level].help}
+          aria-pressed={evidence === level}
+          onClick={() => {
+            setMenuOpen(false)
+            void navigate({ search: (s) => ({ ...s, evidence: evidence === level ? undefined : level }) })
+          }}
+        >
+          <span className="swatch" data-evidence={level} />
+          {evidenceText[level].label}
+        </button>
+      ))}
+    </div>
+  )
+  const toggleTime = () => {
+    setMenuOpen(false)
+    setPlaying(year === undefined)
+    setYear(year === undefined ? timeRange.from : undefined)
+  }
+  const timeControls = year !== undefined && (
+    <>
+      <button
+        type="button"
+        className="play"
+        aria-label={playing ? 'Pause' : 'Play'}
+        onClick={() => {
+          if (!playing && year === timeRange.to) setYear(timeRange.from)
+          setPlaying(!playing)
+        }}
+      >
+        {playing ? '❚❚' : '▶'}
+      </button>
+      <input
+        type="range"
+        aria-label="Year"
+        min={timeRange.from}
+        max={timeRange.to}
+        value={year}
+        style={{ '--progress': `${((year - timeRange.from) / (timeRange.to - timeRange.from)) * 100}%` } as CSSProperties}
+        onChange={(e) => {
+          setPlaying(false)
+          setYear(Number(e.target.value))
+        }}
+      />
+      <output className="year">{year}</output>
+      <span className="alive">
+        <strong>{alive}</strong> alive{maybe > 0 && <span className="muted"> · {maybe} maybe</span>}
+      </span>
+    </>
+  )
+
   return (
-    <main className="family-tree app">
+    <main
+      ref={setRoot}
+      className="family-tree app"
+      data-panel={selected ? '' : undefined}
+      // At full height the drawer covers the tree, so the tree stays laid out for the half-way one.
+      style={{ '--panel-share': snap === PEEK ? PEEK : HALF } as CSSProperties}
+    >
       <header>
         <h1>{family.title}</h1>
         <form
@@ -156,6 +234,15 @@ export function FamilyTree() {
             </ul>
           )}
         </form>
+        <button
+          type="button"
+          className="menu-button"
+          aria-label="Explore"
+          data-active={evidence !== undefined || undefined}
+          onClick={() => setMenuOpen(true)}
+        >
+          <SlidersHorizontal size={18} aria-hidden />
+        </button>
         <button type="button" className="surprise" title="Jump to a random ancestor (R)" onClick={surprise}>
           🎲 Surprise me
         </button>
@@ -180,83 +267,93 @@ export function FamilyTree() {
         </div>
       )}
 
-      <div className="dock">
-        <div className="legend" role="group" aria-label="Highlight by evidence">
-          {usedLevels.map((level) => (
+      {isPhone ? (
+        year !== undefined && (
+          <div className="dock">
+            <div className="time" role="group" aria-label="Time travel">
+              {timeControls}
+              <button type="button" className="time-close" aria-label="Stop time travel" onClick={toggleTime}>×</button>
+            </div>
+          </div>
+        )
+      ) : (
+        <div className="dock">
+          {filters}
+          <div className="time" role="group" aria-label="Time travel">
             <button
-              key={level}
               type="button"
-              title={evidenceText[level].help}
-              aria-pressed={evidence === level}
-              onClick={() =>
-                void navigate({ search: (s) => ({ ...s, evidence: evidence === level ? undefined : level }) })
-              }
+              className="time-toggle"
+              aria-pressed={year !== undefined}
+              title="Show who was alive in a given year"
+              onClick={toggleTime}
             >
-              <span className="swatch" data-evidence={level} />
-              {evidenceText[level].label}
+              ⏳ Time travel
             </button>
-          ))}
+            {timeControls}
+          </div>
+          <p className="keys" aria-hidden>
+            <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Esc</kbd> close · <kbd>R</kbd> surprise
+          </p>
         </div>
+      )}
 
-        <div className="time" role="group" aria-label="Time travel">
+      <Drawer open={isPhone && menuOpen} onOpenChange={setMenuOpen} showSwipeHandle>
+        <DrawerContent container={root} className="panel menu">
+          <DrawerTitle>Explore</DrawerTitle>
           <button
             type="button"
-            className="time-toggle"
-            aria-pressed={year !== undefined}
-            title="Show who was alive in a given year"
+            className="menu-row"
             onClick={() => {
-              setPlaying(year === undefined)
-              setYear(year === undefined ? timeRange.from : undefined)
+              setMenuOpen(false)
+              surprise()
             }}
           >
-            ⏳ Time travel
+            <span aria-hidden>🎲</span> Surprise me
+            <small>Meet a random ancestor</small>
           </button>
-          {year !== undefined && (
-            <>
-              <button
-                type="button"
-                className="play"
-                aria-label={playing ? 'Pause' : 'Play'}
-                onClick={() => {
-                  if (!playing && year === timeRange.to) setYear(timeRange.from)
-                  setPlaying(!playing)
-                }}
-              >
-                {playing ? '❚❚' : '▶'}
-              </button>
-              <input
-                type="range"
-                aria-label="Year"
-                min={timeRange.from}
-                max={timeRange.to}
-                value={year}
-                style={{ '--progress': `${((year - timeRange.from) / (timeRange.to - timeRange.from)) * 100}%` } as CSSProperties}
-                onChange={(e) => {
-                  setPlaying(false)
-                  setYear(Number(e.target.value))
-                }}
-              />
-              <output className="year">{year}</output>
-              <span className="alive">
-                <strong>{alive}</strong> alive{maybe > 0 && <span className="muted"> · {maybe} maybe</span>}
-              </span>
-            </>
+          <button type="button" className="menu-row" aria-pressed={year !== undefined} onClick={toggleTime}>
+            <span aria-hidden>⏳</span> {year === undefined ? 'Time travel' : 'Stop time travel'}
+            <small>See who was alive in any year</small>
+          </button>
+          <h3>Highlight by source</h3>
+          {filters}
+        </DrawerContent>
+      </Drawer>
+
+      <Drawer
+        open={selected !== undefined}
+        onOpenChange={(open, { reason }) => {
+          // Escape is handled above with the other keys, where it leaves the search box alone.
+          if (!open && reason !== 'escape-key') select(undefined)
+        }}
+        modal={false}
+        disablePointerDismissal
+        swipeDirection={isPhone ? 'down' : 'right'}
+        showSwipeHandle={isPhone}
+        snapPoints={isPhone ? SNAP_POINTS : undefined}
+        snapPoint={isPhone ? snap : undefined}
+        onSnapPointChange={setSnap}
+      >
+        <DrawerContent
+          container={root}
+          className="panel"
+          data-branch={shown?.branch}
+          initialFocus={false}
+          finalFocus={false}
+        >
+          {shown && (
+            <PersonPanel
+              key={shown.id}
+              person={shown}
+              onSelect={select}
+              onWalk={(line) => {
+                setSnap(PEEK)
+                setTour({ line, at: 0 })
+              }}
+            />
           )}
-        </div>
-
-        <p className="keys" aria-hidden>
-          <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Esc</kbd> close · <kbd>R</kbd> surprise
-        </p>
-      </div>
-
-      {selected && (
-        <PersonPanel
-          key={selected.id}
-          person={selected}
-          onSelect={select}
-          onWalk={(line) => setTour({ line, at: 0 })}
-        />
-      )}
+        </DrawerContent>
+      </Drawer>
     </main>
   )
 }

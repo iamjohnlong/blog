@@ -12,6 +12,7 @@
     "zelto:rotate-token": "node --env-file=.env.local scripts/rotate-site-token.ts"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-devtools": "^0.10.17",

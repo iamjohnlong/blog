@@ -4,6 +4,7 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
+  useMatch,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
@@ -45,6 +46,9 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  // The family tree fills the screen by itself, without the blog's header and footer.
+  const familyTree = useMatch({ from: "/family-tree", shouldThrow: false });
+  if (familyTree) return <Outlet />;
   return (
     <>
       <header className="sticky top-0 z-[1000] bg-background/80 backdrop-blur-md print:hidden">

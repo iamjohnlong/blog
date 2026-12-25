@@ -1,3 +1,4 @@
+import { DrawerClose, DrawerTitle } from '@/components/ui/drawer'
 import { children, exactAge, family, initials, lifespan, lineTo, person as getPerson, tree } from '@/lib/family-tree/family'
 import type { Person } from '@/lib/family-tree/family'
 import { evidenceText } from '@/lib/family-tree/evidence'
@@ -12,6 +13,7 @@ type Props = {
   onWalk: (line: string[]) => void
 }
 
+/** What the drawer says about a person. */
 export function PersonPanel({ person, onSelect, onWalk }: Props) {
   const node = tree.get(person.id)
   const union = family.unions.find((u) => u.partners.includes(person.id))
@@ -24,12 +26,12 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
   const evidence = evidenceText[person.evidence]
 
   return (
-    <aside className="panel" data-branch={person.branch} aria-label={person.name}>
-      <button type="button" className="close" aria-label="Close" onClick={() => onSelect(undefined)}>×</button>
+    <div className="panel-scroll">
+      <DrawerClose className="close" aria-label="Close">×</DrawerClose>
       <div className="hero">
         <span className="avatar" aria-hidden>{initials(person.name)}</span>
         <p className="relation">{node?.label}</p>
-        <h2>{person.name}</h2>
+        <DrawerTitle>{person.name}</DrawerTitle>
         <p className="hero-years">
           {lifespan(person) || (person.living ? 'Living' : 'Dates unknown')}
           {lived !== undefined && <span className="muted"> · lived {age === undefined && 'about '}{lived} years</span>}
@@ -123,7 +125,7 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
           Open in FamilySearch ({person.fsId})
         </a>
       )}
-    </aside>
+    </div>
   )
 }
 

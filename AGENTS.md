@@ -108,10 +108,11 @@ Posts are entries of the `Post` model in Zelto: `title`, `slug` (the URL), `date
 
 ## Family Tree
 
-`/family-tree` draws `content/family.json` with React Flow, in the browser only (`ssr: false`). It is unlisted: do not link to it, and keep its `noindex`.
+`/family-tree` draws `content/family.json` with React Flow, in the browser only (`ssr: false`). It is unlisted: do not link to it, and keep its `noindex`. `__root.tsx` leaves out the blog's header and footer there.
 
 - **Privacy:** the repository is public. Never add birth dates or places for living people to `content/family.json`.
 - **Bundle:** `src/routes/family-tree.tsx` may import the data only through its component, which is split into its own chunk. Anything its other options import ships with every page, which is why `evidence.ts` is separate from `family.ts`.
+- **Drawers:** the person panel and the phone's menu are shadcn's Base UI drawer (`src/components/ui/drawer.tsx`), rendered inside the page's root so the scoped styles reach them. On phones the panel snaps to three heights.
 - **Styles:** `family-tree.css` has its own palette and is nested under `.family-tree`; keep new rules inside it and prefix keyframes with `family-tree-`.
 - **Performance:** node objects and event handlers keep their identity between renders, cards state their own size and handles, and the heart stays above the cards. The comments in `TreeCanvas.tsx` say why.
 
