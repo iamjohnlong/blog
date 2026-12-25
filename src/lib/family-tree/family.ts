@@ -83,12 +83,12 @@ const CHILD_GAP = 56
 /** Where a card sits between its parents: 0.5 is midway, 1 is level with the parent nearer the couple's row. */
 const LEAN = 0.93
 
-const spouseName = person(family.spouseId).name.split(' ')[0]
+const firstName = (id: string) => person(id).name.split(' ')[0]
 
 /** The two halves of the tree. Each grows from one of the couple, to the right (1) or the left (-1). */
 export const sides = [
-  { rootId: family.rootId, direction: 1, rootLabel: 'You', rootName: 'you', possessive: '' },
-  { rootId: family.spouseId, direction: -1, rootLabel: 'Your wife', rootName: spouseName, possessive: `${spouseName}'s ` },
+  { rootId: family.rootId, direction: 1, name: firstName(family.rootId) },
+  { rootId: family.spouseId, direction: -1, name: firstName(family.spouseId) },
 ] as const
 
 export type Side = (typeof sides)[number]
@@ -96,7 +96,7 @@ type Placed = {
   person: Person
   /** The couple's children belong to both sides, so they have none. */
   side?: Side
-  /** How the person is related to "You". */
+  /** How the person is related to the couple. */
   label: string
   x: number
   y: number
@@ -142,9 +142,10 @@ function layout() {
   }
   const near = [...nodes.values()].filter((node) => node.generation <= 1)
   const y = Math.max(...near.map((node) => node.y)) + NODE_H + CHILD_GAP
+  const label = `${sides[0].name} & ${sides[1].name}'s children`
   children.forEach((child, i) => {
     const x = (i - (children.length - 1) / 2) * CHILD_COL - NODE_W / 2
-    nodes.set(child.id, { person: child, label: 'Your children', x, y, generation: -1 })
+    nodes.set(child.id, { person: child, label, x, y, generation: -1 })
   })
   return nodes
 }
@@ -206,13 +207,12 @@ export function lineTo(id: string): string[] {
 }
 
 export function generationLabel(side: Side, generation: number) {
-  if (generation === 0) return side.rootLabel
+  if (generation === 0) return side.name
   const kin =
     generation < 4
       ? ['parents', 'grandparents', 'great-grandparents'][generation - 1]
       : `${generation - 2}× great-grandparents`
-  const label = side.possessive + kin
-  return label[0].toUpperCase() + label.slice(1)
+  return `${side.name}'s ${kin}`
 }
 
 const suffix = /^(jr|sr|i{1,3}|iv)\.?$/i

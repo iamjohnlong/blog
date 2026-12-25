@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { Dialog } from '@base-ui/react/dialog'
 import { getRouteApi } from '@tanstack/react-router'
 import { SlidersHorizontal } from 'lucide-react'
 import { PersonPanel } from '@/components/family-tree/PersonPanel'
@@ -15,10 +16,6 @@ import './family-tree.css'
 const usedLevels = evidenceLevels.filter((level) => family.people.some((p) => p.evidence === level))
 /** People with something to read, for "Surprise me". */
 const storied = family.people.filter((p) => p.story.length > 0 || p.summary)
-/** Heights the drawer rests at on a phone, as shares of the screen: just the name, half, and full. */
-const PEEK = 0.3
-const HALF = 0.55
-const SNAP_POINTS = [PEEK, HALF, 1]
 const TOUR_STEP_MS = 1600
 const PLAY_MS_PER_YEAR = 55
 
@@ -37,11 +34,11 @@ export function FamilyTree() {
   const isPhone = useMediaQuery('(max-width: 760px)')
   const [menuOpen, setMenuOpen] = useState(false)
   const [root, setRoot] = useState<HTMLElement | null>(null)
-  const [snap, setSnap] = useState<number | string | null>(HALF)
-  // The drawer keeps showing the last person while it slides away, and opens half way each time.
+  // On a phone the panel fills the screen, so it stays away while the tree is walking along a line.
+  const panelOpen = selected !== undefined && !(isPhone && tour)
+  // The panel keeps showing the last person while it slides away.
   const [shown, setShown] = useState(selected)
   if (selected && selected !== shown) setShown(selected)
-  if (!selected && snap !== HALF) setSnap(HALF)
 
   const select = useCallback(
     (id: string | undefined) => {
@@ -171,9 +168,7 @@ export function FamilyTree() {
     <main
       ref={setRoot}
       className="family-tree app"
-      data-panel={selected ? '' : undefined}
-      // At full height the drawer covers the tree, so the tree stays laid out for the half-way one.
-      style={{ '--panel-share': snap === PEEK ? PEEK : HALF } as CSSProperties}
+      data-panel={panelOpen ? '' : undefined}
     >
       <header>
         <h1>{family.title}</h1>
@@ -254,7 +249,7 @@ export function FamilyTree() {
         </dl>
       </header>
 
-      <TreeCanvas selectedId={selected?.id} evidence={evidence} year={year} onSelect={select} />
+      <TreeCanvas selectedId={selected?.id} evidence={evidence} year={year} covered={isPhone && panelOpen} onSelect={select} />
 
       {tour && (
         <div className="tour" role="status">
@@ -298,7 +293,7 @@ export function FamilyTree() {
       )}
 
       <Drawer open={isPhone && menuOpen} onOpenChange={setMenuOpen} showSwipeHandle>
-        <DrawerContent container={root} className="panel menu">
+        <DrawerContent container={root} className="menu">
           <DrawerTitle>Explore</DrawerTitle>
           <button
             type="button"
@@ -320,40 +315,28 @@ export function FamilyTree() {
         </DrawerContent>
       </Drawer>
 
-      <Drawer
-        open={selected !== undefined}
+      <Dialog.Root
+        open={panelOpen}
         onOpenChange={(open, { reason }) => {
           // Escape is handled above with the other keys, where it leaves the search box alone.
           if (!open && reason !== 'escape-key') select(undefined)
         }}
         modal={false}
         disablePointerDismissal
-        swipeDirection={isPhone ? 'down' : 'right'}
-        showSwipeHandle={isPhone}
-        snapPoints={isPhone ? SNAP_POINTS : undefined}
-        snapPoint={isPhone ? snap : undefined}
-        onSnapPointChange={setSnap}
       >
-        <DrawerContent
-          container={root}
-          className="panel"
-          data-branch={shown?.branch}
-          initialFocus={false}
-          finalFocus={false}
-        >
-          {shown && (
-            <PersonPanel
-              key={shown.id}
-              person={shown}
-              onSelect={select}
-              onWalk={(line) => {
-                setSnap(PEEK)
-                setTour({ line, at: 0 })
-              }}
-            />
-          )}
-        </DrawerContent>
-      </Drawer>
+        <Dialog.Portal container={root}>
+          <Dialog.Popup className="panel" data-branch={shown?.branch} initialFocus={false} finalFocus={false}>
+            {shown && (
+              <PersonPanel
+                key={shown.id}
+                person={shown}
+                onSelect={select}
+                onWalk={(line) => setTour({ line, at: 0 })}
+              />
+            )}
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </main>
   )
 }

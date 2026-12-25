@@ -1,4 +1,4 @@
-import { DrawerClose, DrawerTitle } from '@/components/ui/drawer'
+import { Dialog } from '@base-ui/react/dialog'
 import { children, exactAge, family, initials, lifespan, lineTo, person as getPerson, tree } from '@/lib/family-tree/family'
 import type { Person } from '@/lib/family-tree/family'
 import { evidenceText } from '@/lib/family-tree/evidence'
@@ -13,7 +13,7 @@ type Props = {
   onWalk: (line: string[]) => void
 }
 
-/** What the drawer says about a person. */
+/** What the panel says about a person. */
 export function PersonPanel({ person, onSelect, onWalk }: Props) {
   const node = tree.get(person.id)
   const union = family.unions.find((u) => u.partners.includes(person.id))
@@ -27,11 +27,11 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
 
   return (
     <div className="panel-scroll">
-      <DrawerClose className="close" aria-label="Close">×</DrawerClose>
+      <Dialog.Close className="close" aria-label="Close">×</Dialog.Close>
       <div className="hero">
         <span className="avatar" aria-hidden>{initials(person.name)}</span>
         <p className="relation">{node?.label}</p>
-        <DrawerTitle>{person.name}</DrawerTitle>
+        <Dialog.Title>{person.name}</Dialog.Title>
         <p className="hero-years">
           {lifespan(person) || (person.living ? 'Living' : 'Dates unknown')}
           {lived !== undefined && <span className="muted"> · lived {age === undefined && 'about '}{lived} years</span>}
@@ -110,7 +110,7 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
 
       {node?.side && line.length > 1 && (
         <>
-          <h3>Line from {node.side.rootName}</h3>
+          <h3>Line from {node.side.name}</h3>
           <ol className="line">
             {line.map((id) => (
               <li key={id} data-branch={getPerson(id).branch} aria-current={id === person.id || undefined}>

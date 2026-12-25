@@ -201,6 +201,7 @@
 
   .generation {
     display: flex;
+    justify-content: center;
     align-items: center;
     gap: 10px;
     height: 100%;
@@ -472,36 +473,38 @@
   .keys { display: flex; align-items: center; gap: 4px; margin-left: auto; color: var(--tree-muted); font-size: 12px; white-space: nowrap; }
   .dock:has(.year) .keys { display: none; }
 
-  /* The drawer's look; src/components/ui/drawer.tsx places and moves it. */
+  .panel,
+  .menu { --panel-bg: rgb(18 28 29); background: var(--panel-bg); color: var(--text); font-size: 15px; }
+  /* Only its transform moves, so the browser can slide it without laying out or painting anything again. */
   .panel {
-    --panel-bg: rgb(18 28 29);
-    --drawer-bleed-background: var(--panel-bg);
-    border-color: var(--glass-edge);
-    background: var(--panel-bg);
-    color: var(--text);
-    font-size: 15px;
-    box-shadow: 0 0 50px rgb(0 0 0 / 0.4);
-  }
-  /* On the drawer rather than the text, so it reaches behind the drag handle and holds still while the text scrolls. */
-  .panel[data-branch] {
+    position: fixed;
+    z-index: 3;
+    inset: 0 0 0 auto;
+    width: 370px;
+    border-left: 1px solid var(--glass-edge);
+    outline: none;
+    /* The gradient is here rather than on the text, so it holds still while the text scrolls. */
     background: radial-gradient(480px 260px at 0 0, color-mix(in srgb, var(--branch) 32%, transparent), transparent 70%) var(--panel-bg);
+    transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: transform;
   }
-  /* Over the text, which then scrolls right up to the drawer's edge. */
-  .panel[data-branch] [data-slot='drawer-swipe-handle'] { position: absolute; inset: 0 0 auto; }
-  .panel[data-swipe-axis='x'] { width: 370px; border-radius: 0; }
+  .panel[data-starting-style],
+  .panel[data-ending-style] { transform: translateX(100%); }
   .panel-scroll {
-    flex: 1;
-    min-height: 0;
+    height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
-    /* Part of a drawer that is not fully up is below the screen; the padding lets its end scroll into view. */
-    padding: 0 26px calc(40px + var(--drawer-snap-point-offset, 0px));
+    padding: 0 26px calc(40px + env(safe-area-inset-bottom));
   }
-  .panel [data-slot='drawer-swipe-handle']::after { background: rgb(255 255 255 / 0.35); }
+  .menu { --drawer-bleed-background: var(--panel-bg); border-color: var(--glass-edge); }
+  .menu [data-slot='drawer-swipe-handle']::after { background: rgb(255 255 255 / 0.35); }
+  /* Blurring the tree behind the menu is slow on phones. */
+  [data-slot='drawer-overlay'] { background: rgb(0 0 0 / 0.5); backdrop-filter: none; }
   .menu-button { display: none; }
   .menu { padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
-  .menu h2 { margin: 10px 0 12px; }
+  .menu h2 { margin: 10px 0 12px; font: 600 27px/1.2 var(--serif); }
+  .menu h3 { margin: 18px 0 8px; font: 600 17px var(--serif); }
   .menu-row {
     display: grid;
     grid-template-columns: 34px 1fr;
@@ -649,9 +652,14 @@
     .time input[type='range'] { width: 100%; }
     .time .alive { grid-column: 2 / -1; grid-row: 2; }
     .time-close { width: 32px; height: 32px; border-radius: 50%; background: var(--raised); font-size: 18px; line-height: 1; }
-    &[data-panel] .canvas { bottom: calc(var(--panel-share) * 100dvh); }
-    &[data-panel] .dock,
-    &[data-panel] .canvas .react-flow__controls { display: none; }
+    .panel { width: 100%; border: 0; }
+    .panel[data-starting-style],
+    .panel[data-ending-style] { transform: translateY(100%); }
+    .close { width: 44px; height: 44px; background: var(--raised); font-size: 26px; }
+    .panel h2 { padding-right: 0; }
+    /* Nothing hidden by the panel needs to keep animating. */
+    &[data-panel]::before,
+    &[data-panel] .canvas * { animation-play-state: paused !important; }
   }
 
   @media (prefers-reduced-motion: reduce) {

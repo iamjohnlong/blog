@@ -47,14 +47,16 @@ const HANDLE = 6
 const FAR_ZOOM = 0.35
 /** Long enough that sweeping the mouse across the tree lights nothing up. */
 const HOVER_MS = 110
+/** When a full-screen panel has finished sliding over the tree; matches .panel in family-tree.css. */
+const COVERED_MS = 320
 /** The last generation's entrance delay plus the entrance itself. */
 const ENTRANCE_MS = 1500
 /** Room a popup needs above its card, and to either side of the card's middle. */
 const PEEK_ROOM = { above: 190, beside: 145 }
 const parentRows = [...tree.values()].filter((node) => node.generation === 1).map((node) => node.y + NODE_H / 2)
 const parentReach = Math.max(0, ...parentRows.map(Math.abs)) + NODE_H / 2 + HEADER
-const childrenY = children.length > 0 ? tree.get(children[0].id)!.y : undefined
-const childrenReach = childrenY === undefined ? 0 : childrenY + NODE_H + HEADER
+const firstChild = children.length > 0 ? tree.get(children[0].id) : undefined
+const childrenReach = firstChild ? firstChild.y + NODE_H + HEADER : 0
 
 /**
  * Opens centred on the couple, zoomed out from 0.6 only as far as showing both sets of parents, the
@@ -92,8 +94,8 @@ const generationNodes = sides.flatMap((side) => {
   )
 })
 // The children's heading is under their row, clear of the lines coming down to them.
-if (childrenY !== undefined) {
-  generationNodes.push(heading('generation-children', 'Your children', -NODE_W / 2, childrenY + NODE_H + HEADER - HEADING_H))
+if (firstChild) {
+  generationNodes.push(heading('generation-children', firstChild.label, -NODE_W / 2, childrenReach - HEADING_H))
 }
 
 /** Where React Flow's stylesheet puts a handle: centred on the middle of one edge. */
@@ -268,6 +270,8 @@ type Props = {
   selectedId?: string
   evidence?: Evidence
   year?: number
+  /** Whether the person's panel hides the tree, as it does on a phone. */
+  covered: boolean
   onSelect: (id: string | undefined) => void
 }
 
@@ -279,7 +283,7 @@ export const TreeCanvas = memo(function TreeCanvas(props: Props) {
   )
 })
 
-function Flow({ selectedId, evidence, year, onSelect }: Props) {
+function Flow({ selectedId, evidence, year, covered, onSelect }: Props) {
   const { setCenter, setViewport, getViewport } = useReactFlow()
   const width = useViewportStore((s) => s.width)
   const height = useViewportStore((s) => s.height)
@@ -336,16 +340,20 @@ function Flow({ selectedId, evidence, year, onSelect }: Props) {
     const target = selectedId ? tree.get(selectedId) : undefined
     const at = getViewport()
     if (target) {
-      startMove()
-      void setCenter(target.x + NODE_W / 2, target.y + NODE_H / 2, {
-        zoom: Math.max(at.zoom, 0.85),
-        duration: 700,
-      })
-    } else if (at.x === opening.current.x && at.y === opening.current.y && at.zoom === opening.current.zoom) {
+      const centre = (duration: number) => {
+        startMove()
+        void setCenter(target.x + NODE_W / 2, target.y + NODE_H / 2, { zoom: Math.max(at.zoom, 0.85), duration })
+      }
+      if (!covered) return void centre(700)
+      // Moving the tree is the slow part, so it waits until the panel hides it and nothing is animating.
+      const timer = setTimeout(centre, COVERED_MS, 0)
+      return () => clearTimeout(timer)
+    }
+    if (at.x === opening.current.x && at.y === opening.current.y && at.zoom === opening.current.zoom) {
       opening.current = openingViewport(width, height)
       void setViewport(opening.current)
     }
-  }, [selectedId, width, height, startMove, setCenter, setViewport, getViewport])
+  }, [selectedId, covered, width, height, startMove, setCenter, setViewport, getViewport])
 
   // Hovering previews another line back to the couple without losing the selected one.
   const { line, preview } = useMemo(

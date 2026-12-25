@@ -73,7 +73,7 @@ The tags are listed by `git ls-remote --tags https://github.com/iamjohnlong/zelt
 
 Its people are in `content/family.json`. This repository is public, so **leave out birth dates and places for anyone living**: with `"living": true` and no `born`, their card says "Private".
 
-- `rootId` is the person the tree calls "You" and `spouseId` is his wife. Everyone in `people` must be one of them, an ancestor of one of them, or one of their children.
+- `rootId` is John and `spouseId` is Erika; the headings use their first names. Everyone in `people` must be one of them, an ancestor of one of them, or one of their children.
 - `parents` lists ids, father first. The couple's children have both of them as `parents` and the `children` branch, oldest first. Marriages and other children go in `unions`.
 - `evidence` is `records` (named in an indexed record), `shared-tree` (only in FamilySearch's shared tree), `theory` (fits the evidence but not proven), `family` (told by family) or `unknown`.
 - `burial`, `occupation`, `summary`, `story`, `events` (oldest first), `note` and `sources` are optional.
