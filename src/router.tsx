@@ -6,6 +6,8 @@ export function getRouter() {
     routeTree,
 
     scrollRestoration: true,
+    // Otherwise the family tree's drawer opens each person scrolled as far as the last one.
+    scrollToTopSelectors: ['.panel-scroll'],
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
   })

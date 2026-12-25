@@ -482,6 +482,12 @@
     font-size: 15px;
     box-shadow: 0 0 50px rgb(0 0 0 / 0.4);
   }
+  /* On the drawer rather than the text, so it reaches behind the drag handle and holds still while the text scrolls. */
+  .panel[data-branch] {
+    background: radial-gradient(480px 260px at 0 0, color-mix(in srgb, var(--branch) 32%, transparent), transparent 70%) var(--panel-bg);
+  }
+  /* Over the text, which then scrolls right up to the drawer's edge. */
+  .panel[data-branch] [data-slot='drawer-swipe-handle'] { position: absolute; inset: 0 0 auto; }
   .panel[data-swipe-axis='x'] { width: 370px; border-radius: 0; }
   .panel-scroll {
     flex: 1;
@@ -517,7 +523,6 @@
     margin: 0 -26px 16px;
     padding: 30px 26px 20px;
     border-bottom: 1px solid var(--glass-edge);
-    background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--branch) 32%, transparent), transparent 70%);
   }
   .hero .avatar {
     display: grid;
