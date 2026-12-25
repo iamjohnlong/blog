@@ -1,4 +1,4 @@
-import { Dialog } from '@base-ui/react/dialog'
+import { For } from 'solid-js'
 import { children, exactAge, family, initials, lifespan, lineTo, person as getPerson, tree } from '@/lib/family-tree/family'
 import type { Person } from '@/lib/family-tree/family'
 import { evidenceText } from '@/lib/family-tree/evidence'
@@ -8,13 +8,15 @@ const place = (date?: string, where?: string) => [date, where].filter(Boolean).j
 
 type Props = {
   person: Person
+  /** The id for the heading with the person's name, which names the panel. */
+  titleId: string
   onSelect: (id: string | undefined) => void
   /** Flies from the couple out to this person, one generation at a time. */
   onWalk: (line: string[]) => void
 }
 
-/** What the panel says about a person. */
-export function PersonPanel({ person, onSelect, onWalk }: Props) {
+/** What the panel says about a person. Another person gets a new one, so nothing here needs to update. */
+export function PersonPanel({ person, titleId, onSelect, onWalk }: Props) {
   const node = tree.get(person.id)
   const union = family.unions.find((u) => u.partners.includes(person.id))
   const spouseId = union?.partners.find((id) => id !== person.id)
@@ -26,29 +28,29 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
   const evidence = evidenceText[person.evidence]
 
   return (
-    <div className="panel-scroll">
-      <Dialog.Close className="close" aria-label="Close">×</Dialog.Close>
-      <div className="hero">
-        <span className="avatar" aria-hidden>{initials(person.name)}</span>
-        <p className="relation">{node?.label}</p>
-        <Dialog.Title>{person.name}</Dialog.Title>
-        <p className="hero-years">
+    <div class="panel-scroll">
+      <button type="button" class="close" aria-label="Close" onClick={() => onSelect(undefined)}>×</button>
+      <div class="hero">
+        <span class="avatar" aria-hidden="true">{initials(person.name)}</span>
+        <p class="relation">{node?.label}</p>
+        <h2 id={titleId}>{person.name}</h2>
+        <p class="hero-years">
           {lifespan(person) || (person.living ? 'Living' : 'Dates unknown')}
-          {lived !== undefined && <span className="muted"> · lived {age === undefined && 'about '}{lived} years</span>}
+          {lived !== undefined && <span class="muted"> · lived {age === undefined && 'about '}{lived} years</span>}
         </p>
-        <div className="hero-actions">
-          <span className="badge" data-evidence={person.evidence} title={evidence.help}>
-            <span aria-hidden>{evidence.icon}</span> {evidence.label}
+        <div class="hero-actions">
+          <span class="badge" data-evidence={person.evidence} title={evidence.help}>
+            <span aria-hidden="true">{evidence.icon}</span> {evidence.label}
           </span>
           {line.length > 1 && (
-            <button type="button" className="walk" onClick={() => onWalk(line)}>
+            <button type="button" class="walk" onClick={() => onWalk(line)}>
               ▶ Walk this line
             </button>
           )}
         </div>
       </div>
-      {person.summary && <p className="summary">{person.summary}</p>}
-      {person.story.length > 0 && <div className="story">{person.story.map((t) => <p key={t}>{t}</p>)}</div>}
+      {person.summary && <p class="summary">{person.summary}</p>}
+      {person.story.length > 0 && <div class="story"><For each={person.story}>{(t) => <p>{t}</p>}</For></div>}
 
       <dl>
         {born && <><dt>Born</dt><dd>{born}</dd></>}
@@ -60,20 +62,20 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
             <dt>Married</dt>
             <dd>
               <PersonLink id={spouseId} onSelect={onSelect} />
-              {(union?.date || union?.place) && <span className="muted">{place(union.date, union.place)}</span>}
+              {(union?.date || union?.place) && <span class="muted">{place(union.date, union.place)}</span>}
             </dd>
           </>
         )}
         {node?.generation === 0 && children.length > 0 && (
           <>
             <dt>Children</dt>
-            <dd>{children.map(({ id }) => <PersonLink key={id} id={id} onSelect={onSelect} />)}</dd>
+            <dd><For each={children}>{({ id }) => <PersonLink id={id} onSelect={onSelect} />}</For></dd>
           </>
         )}
         {person.parents.length > 0 && (
           <>
             <dt>{person.evidence !== 'theory' && person.parents.some((id) => getPerson(id).evidence === 'theory') ? 'Parents (theory)' : 'Parents'}</dt>
-            <dd>{person.parents.map((id) => <PersonLink key={id} id={id} onSelect={onSelect} />)}</dd>
+            <dd><For each={person.parents}>{(id) => <PersonLink id={id} onSelect={onSelect} />}</For></dd>
           </>
         )}
       </dl>
@@ -81,13 +83,15 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
       {person.events.length > 0 && (
         <>
           <h3>Life events</h3>
-          <ol className="events">
-            {person.events.map((e) => (
-              <li key={`${e.date} ${e.text}`}>
-                <span className="muted">{place(e.date, e.place)}</span>
-                {e.text}
-              </li>
-            ))}
+          <ol class="events">
+            <For each={person.events}>
+              {(e) => (
+                <li>
+                  <span class="muted">{place(e.date, e.place)}</span>
+                  {e.text}
+                </li>
+              )}
+            </For>
           </ol>
         </>
       )}
@@ -95,15 +99,15 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
       {person.note && <><h3>Note</h3><p>{person.note}</p></>}
       {person.next && <><h3>Next step</h3><p>{person.next}</p></>}
       {union && union.children.length > 0 && (
-        <><h3>Other children</h3><ul>{union.children.map((c) => <li key={c}>{c}</li>)}</ul></>
+        <><h3>Other children</h3><ul><For each={union.children}>{(c) => <li>{c}</li>}</For></ul></>
       )}
       {person.sources.length > 0 && (
         <>
           <h3>Sources</h3>
           <ul>
-            {person.sources.map((s) => (
-              <li key={s.title}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> : s.title}</li>
-            ))}
+            <For each={person.sources}>
+              {(s) => <li>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> : s.title}</li>}
+            </For>
           </ul>
         </>
       )}
@@ -111,17 +115,19 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
       {node?.side && line.length > 1 && (
         <>
           <h3>Line from {node.side.name}</h3>
-          <ol className="line">
-            {line.map((id) => (
-              <li key={id} data-branch={getPerson(id).branch} aria-current={id === person.id || undefined}>
-                <PersonLink id={id} onSelect={onSelect} />
-              </li>
-            ))}
+          <ol class="line">
+            <For each={line}>
+              {(id) => (
+                <li data-branch={getPerson(id).branch} aria-current={id === person.id ? 'true' : undefined}>
+                  <PersonLink id={id} onSelect={onSelect} />
+                </li>
+              )}
+            </For>
           </ol>
         </>
       )}
       {person.fsId && (
-        <a className="fs" href={`https://www.familysearch.org/en/tree/person/details/${person.fsId}`} target="_blank" rel="noreferrer">
+        <a class="fs" href={`https://www.familysearch.org/en/tree/person/details/${person.fsId}`} target="_blank" rel="noreferrer">
           Open in FamilySearch ({person.fsId})
         </a>
       )}
@@ -129,6 +135,6 @@ export function PersonPanel({ person, onSelect, onWalk }: Props) {
   )
 }
 
-function PersonLink({ id, onSelect }: { id: string; onSelect: (id: string) => void }) {
-  return <button type="button" className="link" onClick={() => onSelect(id)}>{getPerson(id).name}</button>
+function PersonLink(props: { id: string; onSelect: (id: string) => void }) {
+  return <button type="button" class="link" onClick={() => props.onSelect(props.id)}>{getPerson(props.id).name}</button>
 }

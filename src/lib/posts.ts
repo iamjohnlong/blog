@@ -1,8 +1,9 @@
-import { notFound } from '@tanstack/react-router'
+import { notFound } from '@tanstack/solid-router'
 import { remark } from 'remark'
 import html from 'remark-html'
 import gfm from 'remark-gfm'
 import { graphql } from './zelto.gen'
+import { readingMinutes } from './utils'
 import { zelto, zeltoFor } from './zelto'
 
 export interface GalleryImage {
@@ -87,15 +88,17 @@ export async function getPostBySlug(slug: string, preview?: string): Promise<Pos
   }
 }
 
+/** A post as its page shows it. The Markdown stays on the server, so the page doesn't download the body twice. */
 export async function getPostWithHtml(
   slug: string,
   preview?: string,
-): Promise<Post & { html: string }> {
-  const post = await getPostBySlug(slug, preview)
-  const processed = await remark().use(gfm).use(html).process(post.content)
+): Promise<Omit<Post, 'content'> & { html: string; minutes: number }> {
+  const { content, ...post } = await getPostBySlug(slug, preview)
+  const processed = await remark().use(gfm).use(html).process(content)
   return {
     ...post,
     html: processed.toString(),
+    minutes: readingMinutes(content),
   }
 }
 

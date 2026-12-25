@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { createContext, createStore, useContext } from 'solid-js'
 
 export interface ParallaxTuning {
 	// Parallax / scroll-fade
@@ -50,21 +50,19 @@ export function useTuning() {
 	return useContext(TuningContext)
 }
 
-export function useTuningState(): TuningContextValue {
-	const [values, setValues] = useState<ParallaxTuning>({ ...DEFAULTS })
-
-	const set = useCallback(
-		<K extends keyof ParallaxTuning>(key: K, value: ParallaxTuning[K]) => {
-			setValues((prev) => ({ ...prev, [key]: value }))
-		},
-		[],
-	)
-
-	const reset = useCallback(() => {
-		setValues({ ...DEFAULTS })
-	}, [])
-
-	return { values, set, reset }
+export function createTuning(): TuningContextValue {
+	const [values, setValues] = createStore<ParallaxTuning>({ ...DEFAULTS })
+	return {
+		values,
+		set: (key, value) =>
+			setValues((draft) => {
+				draft[key] = value
+			}),
+		reset: () =>
+			setValues((draft) => {
+				Object.assign(draft, DEFAULTS)
+			}),
+	}
 }
 
 /** Metadata for each tuning field to drive the UI */

@@ -277,7 +277,7 @@ export class TypedDocumentString<TResult, TVariables> extends String {
   declare readonly __apiType?: (variables: TVariables) => TResult;
 }
 
-/** The result of query PostList (src/lib/posts.ts:27:28). */
+/** The result of query PostList (src/lib/posts.ts:28:28). */
 export type PostListQuery = {
   posts: Array<{
     slug: string | null;
@@ -295,7 +295,7 @@ export type PostListQueryVariables = Record<string, never>;
 
 export const PostListDocument = new TypedDocumentString<PostListQuery, PostListQueryVariables>("query PostList {\n  posts(orderBy: date_DESC, first: 100) {\n    slug title date description\n    coverImage { url }\n  }\n}");
 
-/** The result of query PostBySlug (src/lib/posts.ts:34:31). */
+/** The result of query PostBySlug (src/lib/posts.ts:35:31). */
 export type PostBySlugQuery = {
   post: {
     slug: string | null;

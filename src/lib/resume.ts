@@ -1,4 +1,4 @@
-import { notFound } from '@tanstack/react-router'
+import { notFound } from '@tanstack/solid-router'
 import { graphql, type ResumeQuery } from './zelto.gen'
 import { zelto } from './zelto'
 

@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/solid-router'
 import { FamilyTree } from '@/components/family-tree/FamilyTree'
 import { evidenceLevels, type Evidence } from '@/lib/family-tree/evidence'
 

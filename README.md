@@ -1,6 +1,6 @@
 # Blog
 
-A blog built with TanStack Start, with its posts in the Zelto CMS.
+A blog built with TanStack Start and Solid 2, with its posts in the Zelto CMS.
 
 ## Features
 
@@ -65,7 +65,9 @@ npm install -D github:iamjohnlong/zelto#cli-v0.2.0
 npm run typegen
 ```
 
-The tags are listed by `git ls-remote --tags https://github.com/iamjohnlong/zelto`. The `overrides` in `package.json` keep the client's optional Solid peer and the CLI's TypeScript on this app's versions.
+The tags are listed by `git ls-remote --tags https://github.com/iamjohnlong/zelto`. In `package.json`, the `@zelto/cli` override keeps the CLI on this app's TypeScript.
+
+**Upgrading TanStack Start.** Its Solid 2 version is a release candidate, on npm's `rc` tag (`latest` is for Solid 1), so `@tanstack/solid-start` and `@tanstack/solid-router` are pinned to exact versions. Upgrade both together, and set the `@tanstack/router-core` override to the version they depend on (`npm view @tanstack/solid-router@rc dependencies`): two copies of it would both end up in the browser. The `solid-js` overrides are for packages the release candidate lists but doesn't use; drop them once it no longer does.
 
 ## Family tree
 

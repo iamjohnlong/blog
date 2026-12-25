@@ -1,4 +1,9 @@
-import { StickyImageSection } from "./StickyImageSection";
+import { createMemo, For, lazy } from "solid-js";
+
+// Its own chunk: posts without a gallery don't download the carousel and its WebGL renderer.
+const StickyImageSection = lazy(() => import("./StickyImageSection"), {
+  export: "StickyImageSection",
+});
 
 interface BlogContentProps {
   html: string;
@@ -157,39 +162,33 @@ function parseBlocks(
   return blocks;
 }
 
-export function BlogContent({ html, galleries = {} }: BlogContentProps) {
-  const blocks = parseBlocks(html, galleries);
+export function BlogContent(props: BlogContentProps) {
+  const blocks = createMemo(() =>
+    parseBlocks(props.html, props.galleries ?? {}),
+  );
 
   return (
     <div>
-      {blocks.map((block, i) => {
-        if (block.type === "gallery") {
-          return (
-            <div key={`gallery-${block.galleryId}`}>
-              <StickyImageSection
-                images={block.images}
-                content={block.sectionHtml}
-                zBase={i}
-              />
+      <For each={blocks()}>
+        {(block, i) =>
+          block.type === "gallery" ? (
+            <StickyImageSection
+              images={block.images}
+              content={block.sectionHtml}
+              zBase={i()}
+            />
+          ) : (
+            <div
+              class="relative bg-background"
+              style={{ "z-index": 100 + i() }}
+            >
+              <div class="max-w-3xl mx-auto px-6 py-8">
+                <div class={PROSE_CLASSES} innerHTML={block.html} />
+              </div>
             </div>
-          );
+          )
         }
-
-        return (
-          <div
-            key={`text-${i}`}
-            className="relative bg-background"
-            style={{ zIndex: 100 + i }}
-          >
-            <div className="max-w-3xl mx-auto px-6 py-8">
-              <div
-                className={PROSE_CLASSES}
-                dangerouslySetInnerHTML={{ __html: block.html }}
-              />
-            </div>
-          </div>
-        );
-      })}
+      </For>
     </div>
   );
 }

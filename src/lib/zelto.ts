@@ -1,5 +1,5 @@
-import { createMiddleware, createServerOnlyFn } from '@tanstack/react-start'
-import { removeResponseHeader, setResponseHeader } from '@tanstack/react-start/server'
+import { createMiddleware, createServerOnlyFn } from '@tanstack/solid-start'
+import { removeResponseHeader, setResponseHeader } from '@tanstack/solid-start/server'
 import { createHttpClient, type HttpClient } from '@zelto/client'
 
 let client: HttpClient | undefined

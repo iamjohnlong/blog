@@ -1,6 +1,6 @@
 /*
  * Everything is scoped to the page's root, so the tree keeps its own look without touching the blog's.
- * React Flow puts the class `dark` on its canvas, where the blog's theme sets its variables again, so
+ * Solid Flow puts the class `dark` on its canvas, where the blog's theme sets its variables again, so
  * none here may share a name with those in src/styles.css.
  */
 .family-tree {
@@ -85,8 +85,8 @@
   .legend button,
   .time,
   .tour,
-  .canvas .react-flow__minimap,
-  .canvas .react-flow__controls {
+  .canvas .solid-flow__minimap,
+  .canvas .solid-flow__controls {
     border: 1px solid var(--glass-edge);
     background: var(--glass);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
@@ -183,7 +183,7 @@
   .stats dd { font: 700 17px var(--serif); font-variant-numeric: tabular-nums; }
 
   .canvas { position: absolute; inset: 72px 0 64px; }
-  .canvas .react-flow {
+  .canvas .solid-flow {
     --xy-background-color: transparent;
     --xy-minimap-background-color: transparent;
     --xy-controls-button-background-color: transparent;
@@ -192,12 +192,12 @@
     --xy-controls-button-color: var(--text);
     --xy-controls-button-color-hover: var(--text);
   }
-  .canvas .react-flow__handle { visibility: hidden; pointer-events: none; }
-  .canvas .react-flow__minimap { overflow: hidden; border-radius: 14px; }
-  .canvas .react-flow__controls { overflow: hidden; border-radius: 12px; }
-  .canvas .react-flow__node-generation { pointer-events: none; }
-  .canvas .react-flow__node-person:hover { z-index: 10 !important; }
-  .canvas .react-flow__attribution { display: none; }
+  .canvas .solid-flow__handle { visibility: hidden; pointer-events: none; }
+  .canvas .solid-flow__minimap { overflow: hidden; border-radius: 14px; }
+  .canvas .solid-flow__controls { overflow: hidden; border-radius: 12px; }
+  .canvas .solid-flow__node-generation { pointer-events: none; }
+  .canvas .solid-flow__node-person:hover { z-index: 10 !important; }
+  .canvas .solid-flow__attribution { display: none; }
 
   .generation {
     display: flex;
@@ -215,24 +215,24 @@
   .generation::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--tree-border)); }
   .generation::after { background: linear-gradient(270deg, transparent, var(--tree-border)); }
 
-  .edge .react-flow__edge-path { stroke: var(--branch); stroke-width: 2; opacity: 0.55; transition: opacity 250ms; }
-  .edge.shared-tree .react-flow__edge-path { stroke-dasharray: 8 5; }
-  .edge.theory .react-flow__edge-path { stroke-dasharray: 2 6; stroke-linecap: round; }
+  .edge .solid-flow__edge-path { stroke: var(--branch); stroke-width: 2; opacity: 0.55; transition: opacity 250ms; }
+  .edge.shared-tree .solid-flow__edge-path { stroke-dasharray: 8 5; }
+  .edge.theory .solid-flow__edge-path { stroke-dasharray: 2 6; stroke-linecap: round; }
   .edge.marriage { --branch: var(--love); }
-  .edge.marriage .react-flow__edge-path { stroke-width: 5; opacity: 1; }
-  .canvas[data-lit] .edge .react-flow__edge-path { opacity: 0.2; }
+  .edge.marriage .solid-flow__edge-path { stroke-width: 5; opacity: 1; }
+  .canvas[data-lit] .edge .solid-flow__edge-path { opacity: 0.2; }
   /* A lit line flows outward from the couple towards the ancestor. */
-  .canvas .edge.preview .react-flow__edge-path,
-  .canvas .edge.on-line .react-flow__edge-path {
+  .canvas .edge.preview .solid-flow__edge-path,
+  .canvas .edge.on-line .solid-flow__edge-path {
     stroke-width: 3;
     stroke-dasharray: 10 6;
     stroke-linecap: round;
     opacity: 1;
     animation: family-tree-flow 700ms linear infinite;
   }
-  .canvas .edge.on-line .react-flow__edge-path { stroke-width: 4.5; }
+  .canvas .edge.on-line .solid-flow__edge-path { stroke-width: 4.5; }
   /* The glow is a wide faint stroke; a drop-shadow filter would be redrawn on every frame of the flow. */
-  .edge .react-flow__edge-interaction { stroke: var(--branch); stroke-opacity: 0.2; stroke-linecap: round; }
+  .edge .solid-flow__edge-interaction { stroke: var(--branch); stroke-opacity: 0.2; stroke-linecap: round; }
 
   .heart {
     display: grid;
@@ -268,7 +268,7 @@
     animation-delay: calc(var(--gen) * 90ms);
   }
   /* Hovering is read from the still wrapper, so a card cannot lift itself out from under the mouse. */
-  .react-flow__node-person:hover .node {
+  .solid-flow__node-person:hover .node {
     transform: translateY(-2px);
     box-shadow: 0 12px 30px rgb(0 0 0 / 0.5), 0 0 26px color-mix(in srgb, var(--branch) 45%, transparent);
   }
@@ -357,7 +357,7 @@
     box-shadow: 0 14px 34px rgb(0 0 0 / 0.55);
     font-size: 13px;
     pointer-events: none;
-    /* Fades only: React Flow places the popup with transform, so animating that would fly it in from the corner. */
+    /* Fades only: Solid Flow places the popup with transform, so animating that would fly it in from the corner. */
     animation: family-tree-peek-in 220ms 120ms ease-out backwards;
   }
   .peek-relation { color: var(--branch); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -485,11 +485,10 @@
     outline: none;
     /* The gradient is here rather than on the text, so it holds still while the text scrolls. */
     background: radial-gradient(480px 260px at 0 0, color-mix(in srgb, var(--branch) 32%, transparent), transparent 70%) var(--panel-bg);
-    transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+    transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1), visibility 280ms;
     will-change: transform;
   }
-  .panel[data-starting-style],
-  .panel[data-ending-style] { transform: translateX(100%); }
+  .panel:not([data-open]) { transform: translateX(100%); visibility: hidden; }
   .panel-scroll {
     height: 100%;
     overflow-y: auto;
@@ -497,12 +496,48 @@
     overflow-wrap: anywhere;
     padding: 0 26px calc(40px + env(safe-area-inset-bottom));
   }
-  .menu { --drawer-bleed-background: var(--panel-bg); border-color: var(--glass-edge); }
-  .menu [data-slot='drawer-swipe-handle']::after { background: rgb(255 255 255 / 0.35); }
-  /* Blurring the tree behind the menu is slow on phones. */
-  [data-slot='drawer-overlay'] { background: rgb(0 0 0 / 0.5); backdrop-filter: none; }
   .menu-button { display: none; }
-  .menu { padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
+  /* The tree behind the menu is only darkened: blurring it is slow on phones. */
+  .menu-overlay {
+    position: fixed;
+    z-index: 3;
+    inset: 0;
+    background: rgb(0 0 0 / 0.5);
+    transition: opacity 450ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .menu {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    max-height: calc(100dvh - 6rem);
+    padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--glass-edge);
+    border-radius: 12px 12px 0 0;
+    outline: none;
+    /* Dragging moves the drawer, not the page under it. */
+    touch-action: none;
+    user-select: none;
+    transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  /* The handle. */
+  .menu::before {
+    content: '';
+    display: block;
+    width: 96px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.35);
+  }
+  /* Fills the gap when the drawer is pulled above where it rests. */
+  .menu::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 3rem;
+    background: var(--panel-bg);
+  }
   .menu h2 { margin: 10px 0 12px; font: 600 27px/1.2 var(--serif); }
   .menu h3 { margin: 18px 0 8px; font: 600 17px var(--serif); }
   .menu-row {
@@ -615,7 +650,7 @@
     &[data-panel] .dock { right: 390px; }
     &[data-panel] .stats,
     &[data-panel] .keys,
-    &[data-panel] .canvas .react-flow__minimap { display: none; }
+    &[data-panel] .canvas .solid-flow__minimap { display: none; }
     &[data-panel] .tour { left: calc((100% - 370px) / 2); }
   }
 
@@ -641,10 +676,9 @@
     .menu-button[data-active] { border-color: var(--text); background: var(--raised); }
     .canvas { inset: 116px 0 0; }
     /* Fingers pinch to zoom and pan; only "show everything" needs a button. */
-    .canvas .react-flow__minimap,
-    .canvas .react-flow__controls-zoomin,
-    .canvas .react-flow__controls-zoomout { display: none; }
-    .canvas .react-flow__controls { inset: 0 0 auto auto; }
+    .canvas .solid-flow__controls-zoomin,
+    .canvas .solid-flow__controls-zoomout { display: none; }
+    .canvas .solid-flow__controls { inset: 0 0 auto auto; }
     .tour { top: 122px; white-space: nowrap; }
     .dock { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
     .time { display: grid; flex: 1; grid-template-columns: auto 1fr auto auto; gap: 2px 12px; padding: 10px 14px; border-radius: 18px; }
@@ -653,8 +687,7 @@
     .time .alive { grid-column: 2 / -1; grid-row: 2; }
     .time-close { width: 32px; height: 32px; border-radius: 50%; background: var(--raised); font-size: 18px; line-height: 1; }
     .panel { width: 100%; border: 0; }
-    .panel[data-starting-style],
-    .panel[data-ending-style] { transform: translateY(100%); }
+    .panel:not([data-open]) { transform: translateY(100%); }
     .close { width: 44px; height: 44px; background: var(--raised); font-size: 26px; }
     .panel h2 { padding-right: 0; }
     /* Nothing hidden by the panel needs to keep animating. */

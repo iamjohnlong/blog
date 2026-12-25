@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite'
 import { devtools } from '@tanstack/devtools-vite'
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import { tanstackStart } from '@tanstack/solid-start/plugin/vite'
 import { nitro } from 'nitro/vite'
-import viteReact from '@vitejs/plugin-react'
+import solid from '@solidjs/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 
 const config = defineConfig({
@@ -12,6 +12,8 @@ const config = defineConfig({
     devtools(),
     tailwindcss(),
     tanstackStart({
+      // Each page carries its CSS, so its first paint waits for nothing but the HTML.
+      server: { build: { inlineCss: true } },
       // Posts and the résumé come from Zelto per request, so a publish shows without a
       // rebuild: only the other pages are prerendered.
       prerender: {
@@ -22,7 +24,7 @@ const config = defineConfig({
     }),
     // Server output for the host: `.vercel/output` when built on Vercel, `.output` (Node) locally.
     nitro(),
-    viteReact(),
+    solid({ ssr: true }),
   ],
 })
 

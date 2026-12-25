@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-A blog built with TanStack Start and React 19, deployed on Vercel at www.johnjlong.com. Posts and the résumé live in the Zelto CMS (cms.johnjlong.com, Blog project) and are fetched on the server per request, so a publish shows without a rebuild. Posts have swipeable image galleries; `[section:name]` … `[/section]` in a body shows that text beside the gallery called `name`.
+A blog built with TanStack Start and Solid 2 (not Solid 1, and no React), deployed on Vercel at www.johnjlong.com. Posts and the résumé live in the Zelto CMS (cms.johnjlong.com, Blog project) and are fetched on the server per request, so a publish shows without a rebuild. Posts have swipeable image galleries; `[section:name]` … `[/section]` in a body shows that text beside the gallery called `name`.
 
 ## Architecture & Data Flow
 
@@ -26,10 +26,10 @@ Zelto Content API (GraphQL) → src/lib/zelto.ts (client, server only)
 | Directory | Purpose |
 |-----------|---------|
 | `src/routes/` | File-based routing (TanStack Router): `/`, `/blog`, `/blog/$slug`, `/resume`, `/family-tree` |
-| `src/components/` | React components (BlogContent, galleries, reading progress) |
+| `src/components/` | Solid components (BlogContent, galleries, reading progress) |
 | `src/lib/` | The Zelto client and queries, typegen output, utilities |
-| `scripts/` | Management SDK scripts: résumé import, site token rotation, the original Markdown import |
-| `src/components/family-tree/`, `src/lib/family-tree/` | The `/family-tree` page: React Flow canvas, person panel, scoped CSS; data schema and layout |
+|`scripts/`|Management SDK scripts: résumé import, site token rotation, the original Markdown import|
+|`src/components/family-tree/`, `src/lib/family-tree/`|The `/family-tree` page: Solid Flow canvas, person panel, scoped CSS; data schema and layout|
 | `content/posts/` | The Markdown posts as they were before the import into Zelto (no longer read) |
 
 ## Development Commands
@@ -77,9 +77,22 @@ const getPost = createServerFn({ method: 'GET' })
   .handler(async ({ data }) => getPostWithHtml(data.slug, data.preview))
 ```
 
+### Solid 2
+- Read `node_modules/solid-js/CHEATSHEET.md` first: the API differs from Solid 1 and from React.
+- Router hooks return accessors: `const post = Route.useLoaderData()`, then `post().title`.
+- ARIA states need strings (`aria-pressed={on() ? 'true' : 'false'}`); a boolean only adds or removes the attribute, which suits `data-*`.
+- Browser-only setup goes in `onSettled`, which returns its cleanup. Code without reactive state is a plain function in `src/lib/` (`slider-canvas.ts`, `wheel-navigation.ts`).
+- The dev server's console reports hydration and reactivity mistakes; keep it empty.
+
+### Performance
+- `inlineCss` in `vite.config.ts` puts each page's CSS in its HTML, so import stylesheets for their side effect, not with `?url`.
+- Fonts are self-hosted (`@fontsource-variable`) and not preloaded: a preload competes with what the first paint needs.
+- `BlogContent` loads the gallery with `lazy()`, so posts without one don't download it.
+- `getPostWithHtml` leaves the Markdown on the server; return only what the page shows.
+
 ### Styling
 - Tailwind CSS v4 with `@tailwindcss/typography` plugin
-- Dark theme via shadcn tokens in `src/styles.css` (`.dark`): warm graphite `bg-background`, `text-foreground`, `text-muted-foreground`
+- Dark theme via tokens in `src/styles.css` (`.dark`): warm graphite `bg-background`, `text-foreground`, `text-muted-foreground`
 - Accent: soft sage `text-primary` / `bg-primary`; no glows, scanlines or other CRT effects
 - Type: Geist (`font-sans`) for reading text, Geist Mono (`font-mono`) only for small technical accents (logo, dates, labels)
 - Prose styling via utility modifiers: `prose-invert prose-headings:text-foreground prose-a:text-primary`
@@ -108,20 +121,20 @@ Posts are entries of the `Post` model in Zelto: `title`, `slug` (the URL), `date
 
 ## Family Tree
 
-`/family-tree` draws `content/family.json` with React Flow, in the browser only (`ssr: false`). It is unlisted: do not link to it, and keep its `noindex`. `__root.tsx` leaves out the blog's header and footer there.
+`/family-tree` draws `content/family.json` with Solid Flow (`@dschz/solid-flow`), in the browser only (`ssr: false`). It is unlisted: do not link to it, and keep its `noindex`. `__root.tsx` leaves out the blog's header and footer there.
 
 - **Privacy:** the repository is public. Never add birth dates or places for living people to `content/family.json`.
 - **Bundle:** `src/routes/family-tree.tsx` may import the data only through its component, which is split into its own chunk. Anything its other options import ships with every page, which is why `evidence.ts` is separate from `family.ts`.
-- **Panels:** the person panel is a Base UI dialog that fills the screen on phones and has no gestures; only its transform animates, and the tree does not move until the panel covers it. The phone's menu is shadcn's drawer (`src/components/ui/drawer.tsx`). Both render inside the page's root so the scoped styles reach them.
+- **Panels:** the person panel fills the screen on phones and has no gestures; it stays mounted (`inert` while closed) so that it can slide away, only its transform animates, and the tree does not move until the panel covers it. The phone's menu is Kobalte's drawer. Both render inside the page's root so the scoped styles reach them.
 - **Styles:** `family-tree.css` has its own palette and is nested under `.family-tree`; keep new rules inside it and prefix keyframes with `family-tree-`.
-- **Performance:** node objects and event handlers keep their identity between renders, cards state their own size and handles, and the heart stays above the cards. The comments in `TreeCanvas.tsx` say why.
+- **Performance:** the flow's nodes never change; cards read what does from `ViewContext`, so only those affected update. Cards state their own size and handles, the heart stays above the cards, and phones don't mount the minimap. The comments in `TreeCanvas.tsx` say why.
 
 ## Runtime & Tooling
 
 - **Runtime:** Node.js (not Bun)
 - **Package manager:** npm
 - **Build:** Vite 8.x (Nitro for the server output)
-- **Framework:** TanStack Start 1.x with React 19
+- **Framework:** TanStack Start 2.0 RC with Solid 2 (pinned; README.md says how to upgrade)
 - **CSS:** Tailwind CSS v4 (Vite plugin, no config file)
 
 ## Testing
