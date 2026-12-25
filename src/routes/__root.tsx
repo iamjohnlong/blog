@@ -25,6 +25,9 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      // The cowboy emoji from Noto Emoji; the .ico is the same drawing for browsers without SVG icons.
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
