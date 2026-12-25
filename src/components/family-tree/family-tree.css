@@ -1,0 +1,657 @@
+/*
+ * Everything is scoped to the page's root, so the tree keeps its own look without touching the blog's.
+ * React Flow puts the class `dark` on its canvas, where the blog's theme sets its variables again, so
+ * none here may share a name with those in src/styles.css.
+ */
+.family-tree {
+  & {
+    --bg: #0b1314;
+    --surface: #182526;
+    --raised: #223435;
+    --tree-border: #35494a;
+    --glass: rgb(20 32 33 / 0.86);
+    --glass-edge: rgb(255 255 255 / 0.09);
+    --ink: #0b1314;
+    --text: #f1ebdc;
+    --tree-muted: #a5b3ae;
+    --love: #f07a9b;
+    --c-you: #f1ebdc;
+    --c-children: var(--love);
+    --c-long-az: #5fc4f2;
+    --c-brown: #d19a6a;
+    --c-kartchner: #f08bb4;
+    --c-ferguson: #9fe3c0;
+    --c-long: #86a9e0;
+    --c-wheeler: #d58bc0;
+    --c-green: #b9cc62;
+    --c-debusk: #e8aa4c;
+    --c-haley: #8cc084;
+    --c-scott: #62bfc1;
+    --c-tapp: #e88b82;
+    --c-hubbert: #b198f7;
+    --c-dalton: #f5e05a;
+    --c-finch: #ff9e6d;
+    --c-franklin: #7ee0b5;
+    --serif: 'Iowan Old Style', Palatino, Georgia, serif;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    color-scheme: dark;
+  }
+
+  [data-branch='you'] { --branch: var(--c-you); }
+  [data-branch='children'] { --branch: var(--c-children); }
+  [data-branch='long-az'] { --branch: var(--c-long-az); }
+  [data-branch='brown'] { --branch: var(--c-brown); }
+  [data-branch='kartchner'] { --branch: var(--c-kartchner); }
+  [data-branch='ferguson'] { --branch: var(--c-ferguson); }
+  [data-branch='long'] { --branch: var(--c-long); }
+  [data-branch='wheeler'] { --branch: var(--c-wheeler); }
+  [data-branch='green'] { --branch: var(--c-green); }
+  [data-branch='debusk'] { --branch: var(--c-debusk); }
+  [data-branch='haley'] { --branch: var(--c-haley); }
+  [data-branch='scott'] { --branch: var(--c-scott); }
+  [data-branch='tapp'] { --branch: var(--c-tapp); }
+  [data-branch='hubbert'] { --branch: var(--c-hubbert); }
+  [data-branch='dalton'] { --branch: var(--c-dalton); }
+  [data-branch='finch'] { --branch: var(--c-finch); }
+  [data-branch='franklin'] { --branch: var(--c-franklin); }
+
+  & {
+    color: var(--text);
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .muted { color: var(--tree-muted); }
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--tree-border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--tree-muted);
+    font: 600 11px system-ui;
+  }
+
+  /* Floating chrome shares one look. No backdrop blur: over the drifting glow it is redone every frame, even at rest. */
+  header input,
+  .surprise,
+  .stats > div,
+  .results,
+  .legend button,
+  .time,
+  .tour,
+  .canvas .react-flow__minimap,
+  .canvas .react-flow__controls {
+    border: 1px solid var(--glass-edge);
+    background: var(--glass);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+  }
+
+  /* Her side glows on the left, his on the right, drifting slowly. */
+  & {
+    position: fixed;
+    /* Fills the page below the site header. */
+    inset: 3.5rem 0 0;
+    /* clip, not hidden: the oversized glow layer must never make the app scrollable by focus. */
+    overflow: clip;
+    background: radial-gradient(120% 90% at 50% 50%, #142224, var(--bg));
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(35% 40% at 25% 50%, rgb(177 152 247 / 0.13), transparent 70%),
+      radial-gradient(35% 40% at 75% 50%, rgb(95 196 242 / 0.12), transparent 70%),
+      radial-gradient(20% 20% at 50% 50%, rgb(240 122 155 / 0.08), transparent 70%);
+    animation: family-tree-drift 24s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  header {
+    position: absolute;
+    z-index: 2;
+    top: 16px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    pointer-events: none;
+  }
+  header > :not(h1) { pointer-events: auto; }
+  header h1 {
+    margin-right: 6px;
+    background: linear-gradient(90deg, var(--c-hubbert), var(--text) 50%, var(--c-long-az));
+    background-clip: text;
+    color: transparent;
+    font: 600 25px/1.2 var(--serif);
+  }
+  header form { position: relative; }
+  header input {
+    width: 220px;
+    padding: 8px 36px 8px 14px;
+    border-radius: 999px;
+    transition: width 250ms var(--ease), box-shadow 200ms;
+  }
+  header input:focus { width: 260px; outline: none; box-shadow: 0 0 0 2px rgb(241 235 220 / 0.35), 0 8px 24px rgb(0 0 0 / 0.3); }
+  .search-key { position: absolute; top: 50%; right: 10px; translate: 0 -50%; transition: opacity 150ms; pointer-events: none; }
+  header input:focus ~ .search-key { opacity: 0; }
+  .results {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 340px;
+    max-width: calc(100vw - 48px);
+    padding: 5px;
+    border-radius: 14px;
+    background: rgb(20 32 33 / 0.94);
+    animation: family-tree-pop 160ms var(--ease);
+  }
+  .results button {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 9px;
+    text-align: left;
+  }
+  .results button[data-active] { background: var(--raised); }
+  .results .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--branch); box-shadow: 0 0 8px var(--branch); }
+  .results mark { border-radius: 3px; background: color-mix(in srgb, var(--branch) 35%, transparent); color: inherit; }
+  .results .empty { padding: 7px 10px; color: var(--tree-muted); }
+
+  .surprise {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    transition: transform 150ms var(--ease), background 150ms;
+  }
+  .surprise:hover { transform: translateY(-1px) rotate(-2deg); background: var(--raised); }
+  .surprise:active { transform: scale(0.95); }
+
+  .stats { display: flex; gap: 6px; margin-left: auto; }
+  .stats > div { display: flex; flex-direction: column-reverse; padding: 4px 12px; border-radius: 12px; line-height: 1.15; }
+  .stats dt { color: var(--tree-muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .stats dd { font: 700 17px var(--serif); font-variant-numeric: tabular-nums; }
+
+  .canvas { position: absolute; inset: 72px 0 64px; }
+  .canvas .react-flow {
+    --xy-background-color: transparent;
+    --xy-minimap-background-color: transparent;
+    --xy-controls-button-background-color: transparent;
+    --xy-controls-button-background-color-hover: var(--raised);
+    --xy-controls-button-border-color: var(--glass-edge);
+    --xy-controls-button-color: var(--text);
+    --xy-controls-button-color-hover: var(--text);
+  }
+  .canvas .react-flow__handle { visibility: hidden; pointer-events: none; }
+  .canvas .react-flow__minimap { overflow: hidden; border-radius: 14px; }
+  .canvas .react-flow__controls { overflow: hidden; border-radius: 12px; }
+  .canvas .react-flow__node-generation { pointer-events: none; }
+  .canvas .react-flow__node-person:hover { z-index: 10 !important; }
+  .canvas .react-flow__attribution { display: none; }
+
+  .generation {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    color: var(--tree-muted);
+    font: 600 12px system-ui;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .generation::before,
+  .generation::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--tree-border)); }
+  .generation::after { background: linear-gradient(270deg, transparent, var(--tree-border)); }
+
+  .edge .react-flow__edge-path { stroke: var(--branch); stroke-width: 2; opacity: 0.55; transition: opacity 250ms; }
+  .edge.shared-tree .react-flow__edge-path { stroke-dasharray: 8 5; }
+  .edge.theory .react-flow__edge-path { stroke-dasharray: 2 6; stroke-linecap: round; }
+  .edge.marriage { --branch: var(--love); }
+  .edge.marriage .react-flow__edge-path { stroke-width: 5; opacity: 1; }
+  .canvas[data-lit] .edge .react-flow__edge-path { opacity: 0.2; }
+  /* A lit line flows outward from the couple towards the ancestor. */
+  .canvas .edge.preview .react-flow__edge-path,
+  .canvas .edge.on-line .react-flow__edge-path {
+    stroke-width: 3;
+    stroke-dasharray: 10 6;
+    stroke-linecap: round;
+    opacity: 1;
+    animation: family-tree-flow 700ms linear infinite;
+  }
+  .canvas .edge.on-line .react-flow__edge-path { stroke-width: 4.5; }
+  /* The glow is a wide faint stroke; a drop-shadow filter would be redrawn on every frame of the flow. */
+  .edge .react-flow__edge-interaction { stroke: var(--branch); stroke-opacity: 0.2; stroke-linecap: round; }
+
+  .heart {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffb3c6, var(--love) 60%);
+    color: white;
+    font-size: 15px;
+    line-height: 1;
+    box-shadow: 0 0 0 5px rgb(240 122 155 / 0.2), 0 0 26px rgb(240 122 155 / 0.7);
+    animation: family-tree-beat 1.8s ease-in-out infinite;
+  }
+
+  .node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 8px 14px 8px 10px;
+    border: 1.5px solid color-mix(in srgb, var(--branch) 75%, transparent);
+    border-radius: 14px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--branch) 16%, #172324), #111b1c 75%);
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    text-align: left;
+    transition: transform 200ms var(--ease), box-shadow 200ms, opacity 350ms;
+  }
+  .canvas[data-entering] .node {
+    animation: family-tree-rise 650ms var(--ease) backwards;
+    animation-delay: calc(var(--gen) * 90ms);
+  }
+  /* Hovering is read from the still wrapper, so a card cannot lift itself out from under the mouse. */
+  .react-flow__node-person:hover .node {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.5), 0 0 26px color-mix(in srgb, var(--branch) 45%, transparent);
+  }
+  .node-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--branch) 70%, white), var(--branch) 55%, color-mix(in srgb, var(--branch) 65%, black));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--branch) 22%, transparent);
+    color: var(--ink);
+    font: 700 14px var(--serif);
+  }
+  .node-text { display: flex; flex-direction: column; min-width: 0; }
+  .node-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font: 600 15px/1.2 var(--serif);
+  }
+  .node-years { color: var(--tree-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .node-evidence {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--branch);
+    border-radius: 50%;
+    background: #0f1819;
+    color: var(--branch);
+    font-size: 11px;
+    line-height: 1;
+  }
+  .node[data-evidence='shared-tree'] { border-style: dashed; }
+  .node[data-evidence='theory'] { border-style: dotted; }
+  .node[data-evidence='unknown'] { border-style: dashed; border-color: var(--tree-muted); }
+  .node[data-line] { box-shadow: 0 0 0 1px var(--branch), 0 0 22px color-mix(in srgb, var(--branch) 40%, transparent); }
+  .node[data-era='alive'] { box-shadow: 0 0 0 1px var(--branch), 0 0 28px color-mix(in srgb, var(--branch) 55%, transparent); }
+  .node[data-era='alive'] .node-years { color: var(--text); font-weight: 600; }
+  .node[data-era='maybe'] { opacity: 0.6; }
+  .node[aria-pressed='true'] {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--branch) 80%, white), var(--branch));
+    color: var(--ink);
+  }
+  .node[aria-pressed='true'] .node-years { color: inherit; }
+  .node[aria-pressed='true'] .node-avatar { background: var(--ink); color: var(--branch); box-shadow: none; }
+  .node[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--branch);
+    border-radius: 16px;
+    animation: family-tree-ring 1.8s ease-out infinite;
+    pointer-events: none;
+  }
+  .node[data-dim] { opacity: 0.16; }
+
+  /* Zoomed far out: plain blocks, which are quick to redraw at every step of a zoom. */
+  .canvas[data-far] .generation,
+  .canvas[data-far] .node > * { display: none; }
+  .canvas[data-far] .node {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--branch) 60%, var(--bg));
+    box-shadow: none;
+    transition: none;
+  }
+  .canvas[data-far] .node[data-line],
+  .canvas[data-far] .node[data-era='alive'] { background: var(--branch); }
+  .canvas[data-far] .node[aria-pressed='true'] { background: var(--text); }
+
+  .peek {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 270px;
+    padding: 10px 13px;
+    border: 1px solid color-mix(in srgb, var(--branch) 55%, transparent);
+    border-radius: 13px;
+    background: rgb(14 22 23 / 0.97);
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.55);
+    font-size: 13px;
+    pointer-events: none;
+    /* Fades only: React Flow places the popup with transform, so animating that would fly it in from the corner. */
+    animation: family-tree-peek-in 220ms 120ms ease-out backwards;
+  }
+  .peek-relation { color: var(--branch); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .peek-place { color: var(--text); }
+  .peek p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; color: var(--tree-muted); font: 14px/1.45 var(--serif); }
+  .peek-hint { margin-top: 3px; color: var(--tree-muted); font-size: 11px; }
+
+  .tour {
+    position: absolute;
+    z-index: 2;
+    top: 82px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 999px;
+    translate: -50% 0;
+    font-size: 14px;
+    animation: family-tree-pop 200ms var(--ease);
+  }
+  .tour-pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--love); animation: family-tree-beat 1.2s infinite; box-shadow: 0 0 10px var(--love); }
+  .tour button { padding: 3px 12px; border-radius: 999px; background: var(--raised); font-size: 13px; }
+
+  .dock {
+    position: absolute;
+    z-index: 2;
+    bottom: 14px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    pointer-events: none;
+  }
+  .dock > * { pointer-events: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; }
+  .legend button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 4px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    transition: background 150ms, border-color 150ms;
+  }
+  .legend button:hover { background: var(--raised); }
+  .legend button[aria-pressed='true'] { border-color: var(--text); background: var(--raised); }
+  .swatch { width: 22px; border-top: 3px solid var(--text); }
+  .swatch[data-evidence='shared-tree'] { border-top-style: dashed; }
+  .swatch[data-evidence='theory'] { border-top-style: dotted; }
+  .swatch[data-evidence='family'] { border-color: #9db1bd; }
+  .swatch[data-evidence='unknown'] { border-top-style: dashed; border-color: var(--tree-muted); }
+
+  .time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 2px 14px 2px 2px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+  .time:not(:has(.year)) { padding-right: 2px; }
+  .time-toggle { padding: 5px 12px; border-radius: 999px; transition: background 150ms; }
+  .time-toggle:hover, .time-toggle[aria-pressed='true'] { background: var(--raised); }
+  .play {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--c-dalton);
+    color: var(--ink);
+    font-size: 11px;
+    box-shadow: 0 0 14px rgb(245 224 90 / 0.5);
+  }
+  .time input[type='range'] {
+    width: 220px;
+    height: 6px;
+    border-radius: 3px;
+    appearance: none;
+    background: linear-gradient(90deg, var(--c-finch), var(--c-dalton) var(--progress), var(--tree-border) var(--progress));
+    cursor: pointer;
+  }
+  .time input[type='range']::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    appearance: none;
+    background: var(--text);
+    box-shadow: 0 0 0 4px rgb(245 224 90 / 0.3), 0 0 12px rgb(245 224 90 / 0.6);
+  }
+  .time input[type='range']::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 0 0 4px rgb(245 224 90 / 0.3), 0 0 12px rgb(245 224 90 / 0.6);
+  }
+  .year {
+    min-width: 4ch;
+    color: var(--c-dalton);
+    font: 700 22px/1 var(--serif);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 14px rgb(245 224 90 / 0.5);
+  }
+  .alive { white-space: nowrap; }
+
+  .keys { display: flex; align-items: center; gap: 4px; margin-left: auto; color: var(--tree-muted); font-size: 12px; white-space: nowrap; }
+  .dock:has(.year) .keys { display: none; }
+
+  .panel {
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 0 auto;
+    width: 370px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    padding: 0 26px 40px;
+    border-left: 1px solid var(--glass-edge);
+    background: rgb(18 28 29 / 0.96);
+    box-shadow: -20px 0 50px rgb(0 0 0 / 0.4);
+    animation: family-tree-panel-in 300ms var(--ease);
+  }
+  .hero {
+    margin: 0 -26px 16px;
+    padding: 30px 26px 20px;
+    border-bottom: 1px solid var(--glass-edge);
+    background: radial-gradient(130% 110% at 0% 0%, color-mix(in srgb, var(--branch) 32%, transparent), transparent 70%);
+  }
+  .hero .avatar {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--branch) 70%, white), var(--branch) 55%, color-mix(in srgb, var(--branch) 65%, black));
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--branch) 20%, transparent), 0 0 30px color-mix(in srgb, var(--branch) 45%, transparent);
+    color: var(--ink);
+    font: 700 24px var(--serif);
+    animation: family-tree-pop 400ms var(--ease);
+  }
+  .hero-years { margin-top: 2px; font: 16px var(--serif); }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  .walk {
+    padding: 3px 13px;
+    border-radius: 999px;
+    background: var(--branch);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform 150ms var(--ease), box-shadow 150ms;
+  }
+  .walk:hover { transform: translateY(-1px); box-shadow: 0 0 16px color-mix(in srgb, var(--branch) 60%, transparent); }
+  .panel h2 { padding-right: 24px; font: 600 27px/1.2 var(--serif); }
+  .panel h3 { margin: 24px 0 6px; color: var(--branch); font: 600 17px var(--serif); }
+  .panel .relation { color: var(--branch); font-size: 12px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+  .panel .summary { font-size: 15px; }
+  .panel ul { padding-left: 18px; list-style: disc; }
+  .panel li { margin: 4px 0; }
+  .panel .story { margin-top: 12px; padding-left: 14px; border-left: 3px solid color-mix(in srgb, var(--branch) 50%, transparent); font: 16px/1.6 var(--serif); }
+  .panel .story p + p { margin-top: 10px; }
+  .panel .events { margin: 8px 0 0 5px; border-left: 2px solid var(--tree-border); }
+  .panel .events li { position: relative; margin: 0; padding: 0 0 14px 18px; }
+  .panel .events li:last-child { padding-bottom: 0; }
+  .panel .events li::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--branch);
+    box-shadow: 0 0 0 3px rgb(18 28 29), 0 0 10px var(--branch);
+  }
+  .panel .events .muted { display: block; font-size: 13px; }
+  .panel dl { display: grid; grid-template-columns: 76px 1fr; gap: 8px 12px; margin-top: 16px; }
+  .panel dt { color: var(--tree-muted); }
+  .panel dd > * { display: block; }
+  .panel a, .panel .link { text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--branch); }
+  .panel .badge { display: inline-flex; gap: 6px; padding: 2px 11px; border: 1px solid var(--branch); border-radius: 999px; font-size: 13px; }
+  .panel .badge[data-evidence='shared-tree'], .panel .badge[data-evidence='unknown'] { border-style: dashed; }
+  .panel .badge[data-evidence='theory'] { border-style: dotted; }
+  .panel .line { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 0; list-style: none; }
+  .panel .line li { display: flex; align-items: center; gap: 6px; margin: 0; }
+  .panel .line li + li::before { content: '→'; color: var(--tree-muted); }
+  .panel .line .link { padding: 2px 10px; border: 1px solid var(--branch); border-radius: 999px; font-size: 13px; text-decoration: none; transition: background 150ms; }
+  .panel .line .link:hover { background: color-mix(in srgb, var(--branch) 20%, transparent); }
+  .panel .line li[aria-current] .link { background: var(--branch); color: var(--ink); }
+  .panel .fs { display: block; margin-top: 26px; padding: 9px; border: 1px solid var(--branch); border-radius: 999px; text-align: center; text-decoration: none; transition: background 150ms; }
+  .panel .fs:hover { background: color-mix(in srgb, var(--branch) 18%, transparent); }
+  .close {
+    position: sticky;
+    z-index: 1;
+    top: 12px;
+    float: right;
+    width: 34px;
+    height: 34px;
+    margin: 12px -12px -46px 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.06);
+    font-size: 22px;
+    line-height: 1;
+    transition: background 150ms, transform 150ms;
+  }
+  .close:hover { background: rgb(255 255 255 / 0.14); transform: rotate(90deg); }
+
+  @media (max-width: 1260px) {
+    .stats { display: none; }
+  }
+
+  @media (min-width: 761px) {
+    &:has(.panel) .canvas { right: 370px; bottom: 104px; }
+    &:has(.panel) .dock { right: 390px; }
+    &:has(.panel) .stats,
+    &:has(.panel) .keys,
+    &:has(.panel) .canvas .react-flow__minimap { display: none; }
+    &:has(.panel) .tour { left: calc((100% - 370px) / 2); }
+  }
+
+  @media (max-width: 1000px) {
+    .keys { display: none; }
+  }
+
+  @media (max-width: 760px) {
+    header { left: 16px; right: 16px; }
+    header h1 { font-size: 21px; }
+    header input, header input:focus { width: 200px; }
+    .canvas .react-flow__minimap { display: none; }
+    .canvas { inset: 110px 0 124px; }
+    .tour { top: 118px; }
+    .dock { left: 16px; right: 16px; }
+    .legend button { min-height: 30px; padding: 2px 9px; font-size: 12px; }
+    .time input[type='range'] { width: 120px; }
+    .panel {
+      inset: auto 0 0;
+      width: auto;
+      height: 55%;
+      border-top: 1px solid var(--glass-edge);
+      border-left: 0;
+      border-radius: 20px 20px 0 0;
+      animation-name: family-tree-sheet-in;
+    }
+    &:has(.panel) .canvas { bottom: 55%; }
+    &:has(.panel) .dock { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+}
+
+@keyframes family-tree-drift {
+  to { transform: translate3d(2%, -3%, 0) scale(1.05); }
+}
+
+@keyframes family-tree-flow {
+  to { stroke-dashoffset: -16; }
+}
+
+@keyframes family-tree-beat {
+  0%, 50%, 100% { transform: scale(1); }
+  12% { transform: scale(1.2); }
+  28% { transform: scale(1.08); }
+}
+
+@keyframes family-tree-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+}
+
+@keyframes family-tree-ring {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.15, 1.35); }
+}
+
+@keyframes family-tree-peek-in {
+  from { opacity: 0; }
+}
+
+@keyframes family-tree-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+
+@keyframes family-tree-panel-in {
+  from { opacity: 0; transform: translateX(24px); }
+}
+
+@keyframes family-tree-sheet-in {
+  from { transform: translateY(40px); opacity: 0; }
+}

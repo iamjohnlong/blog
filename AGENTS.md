@@ -25,10 +25,11 @@ Zelto Content API (GraphQL) → src/lib/zelto.ts (client, server only)
 
 | Directory | Purpose |
 |-----------|---------|
-| `src/routes/` | File-based routing (TanStack Router): `/`, `/blog`, `/blog/$slug`, `/resume` |
+| `src/routes/` | File-based routing (TanStack Router): `/`, `/blog`, `/blog/$slug`, `/resume`, `/family-tree` |
 | `src/components/` | React components (BlogContent, galleries, reading progress) |
 | `src/lib/` | The Zelto client and queries, typegen output, utilities |
 | `scripts/` | Management SDK scripts: résumé import, site token rotation, the original Markdown import |
+| `src/components/family-tree/`, `src/lib/family-tree/` | The `/family-tree` page: React Flow canvas, person panel, scoped CSS; data schema and layout |
 | `content/posts/` | The Markdown posts as they were before the import into Zelto (no longer read) |
 
 ## Development Commands
@@ -104,6 +105,15 @@ const getPost = createServerFn({ method: 'GET' })
 ## Content Schema
 
 Posts are entries of the `Post` model in Zelto: `title`, `slug` (the URL), `date`, `description`, `coverImage`, `body` (Markdown) and `galleries` (each a `name` and images with captions). Change the schema in the Studio (or with the Management SDK), then run `npm run typegen`.
+
+## Family Tree
+
+`/family-tree` draws `content/family.json` with React Flow, in the browser only (`ssr: false`). It is unlisted: do not link to it, and keep its `noindex`.
+
+- **Privacy:** the repository is public. Never add birth dates or places for living people to `content/family.json`.
+- **Bundle:** `src/routes/family-tree.tsx` may import the data only through its component, which is split into its own chunk. Anything its other options import ships with every page, which is why `evidence.ts` is separate from `family.ts`.
+- **Styles:** `family-tree.css` has its own palette and is nested under `.family-tree`; keep new rules inside it and prefix keyframes with `family-tree-`.
+- **Performance:** node objects and event handlers keep their identity between renders, cards state their own size and handles, and the heart stays above the cards. The comments in `TreeCanvas.tsx` say why.
 
 ## Runtime & Tooling
 
